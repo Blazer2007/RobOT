@@ -33,10 +33,10 @@ public class RoomManager : MonoBehaviour
     {
         int nextRoom = rooms.IndexOf(currentRoom) + 1;
 
-        if (nextRoom > rooms.Count) return;
+        if (nextRoom >= rooms.Count) return; // antes era ">": na última sala dava erro
 
         SetCurrentRoom(rooms[nextRoom]);
-        currentRoom.RestartLevel();
+        currentRoom.RestartLevel(false); // vai para o início da sala, não para o checkpoint
     }
 
     public void GoToPreviousRoom()
@@ -46,7 +46,7 @@ public class RoomManager : MonoBehaviour
         if (previousRoom < 0) return;
 
         SetCurrentRoom(rooms[previousRoom]);
-        currentRoom.RestartLevel();
+        currentRoom.RestartLevel(false);
     }
 
 
