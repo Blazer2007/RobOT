@@ -21,5 +21,5 @@ public class ObjectMaterial : ScriptableObject
     // Só o braço magnético o move; sem ele, o objeto só cai na vertical.
     [field: SerializeField] public bool PushableByPlayer { get; private set; } = true;
 
-    [field: SerializeField] public Material MaterialVisual { get; set; }
+    [field: SerializeField] public Material MaterialVisual { get; private set; }
 }

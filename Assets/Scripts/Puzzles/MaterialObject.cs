@@ -18,7 +18,7 @@ public class MaterialObject : MonoBehaviour, IResetlable
     private const float MinMass = 0.01f;
 
     public ObjectMaterial material;
-    [SerializeField] private Vector3 fallLimitY = new Vector3(0,-20,0); // abaixo disto volta ao sítio original
+    [SerializeField] private Vector3 fallLimitY = new Vector3(0, -20, 0); // abaixo disto volta ao sítio original
 
     private Vector3 initialPosition;
     private Quaternion initialRotation;
@@ -30,6 +30,9 @@ public class MaterialObject : MonoBehaviour, IResetlable
 
     // O braço escuta isto para largar o objeto quando ele é reposto
     public event Action ForcedRelease;
+
+    // Avisa quem quiser reagir a ser agarrada ou largada (ex.: contorno visual)
+    public event Action<bool> GrabbedChanged;
 
     private void Awake()
     {
@@ -59,6 +62,7 @@ public class MaterialObject : MonoBehaviour, IResetlable
     {
         IsGrabbed = grabbed;
         ApplyConstraints();
+        GrabbedChanged?.Invoke(grabbed);
     }
 
     public void ResetState() => ReturnToOrigin();
