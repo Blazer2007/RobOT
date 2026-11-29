@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 /// <summary>
@@ -19,6 +20,7 @@ public class MagneticArm : MonoBehaviour, IRobotAbility, ITargetFeedback
     private ModuleData data;
     private AbilityContext context;
     private MaterialObject grabbed;
+    private GameObject interactedGameObject; 
     private Collider[] grabbedColliders;
     private bool originalUseGravity;
     private float holdDistance;
@@ -54,8 +56,8 @@ public class MagneticArm : MonoBehaviour, IRobotAbility, ITargetFeedback
         grabbed.Body.useGravity = false;
 
         // Evita subir para a caixa que seguras (a personagem voaria)
-        grabbedColliders = grabbed.GetComponentsInChildren<Collider>();
-        SetIgnoreUserCollisions(true, ctx.User);
+        //grabbedColliders = grabbed.GetComponentsInChildren<Collider>();
+        //SetIgnoreUserCollisions(true, ctx.User);
     }
 
     public void Release()

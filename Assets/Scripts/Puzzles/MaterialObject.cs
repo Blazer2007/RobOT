@@ -17,7 +17,7 @@ public class MaterialObject : MonoBehaviour, IResetlable
 {
     private const float MinMass = 0.01f;
 
-    [SerializeField] private ObjectMaterial material;
+    public ObjectMaterial material;
     [SerializeField] private Vector3 fallLimitY = new Vector3(0,-20,0); // abaixo disto volta ao sítio original
 
     private Vector3 initialPosition;

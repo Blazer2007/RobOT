@@ -64,7 +64,7 @@ public class CharacterSwitcher : MonoBehaviour
         {
             cameraController.SetTarget(characters[index].Head != null ? characters[index].Head.transform : characters[index].transform);
         }
-        Debug.Log($"{name}: a controlar {characters[index].name}.", this);
+        //Debug.Log($"{name}: a controlar {characters[index].name}.", this);
     }
 
     // O O.T só pode ser controlado depois de ser ligado (RobotPowerUp)
