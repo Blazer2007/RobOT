@@ -16,9 +16,10 @@ public class PressurePlate : MonoBehaviour, IActivationSource, IResetlable
     private const float Tolerance = 0.0001f;
 
     [SerializeField] private LayerMask activators = ~0;
-    [SerializeField][Range(0.5f,10f)] private float requiredMass = 1f; // massa total mínima para ativar
+    [SerializeField][Range(0.5f, 10f)] private float requiredMass = 1f; // massa total mínima para ativar
 
     private Animator animator;
+    private float lastReportedMass = -1f;
 
     // Rigidbody -> número de colliders desse corpo dentro da placa
     private readonly Dictionary<Rigidbody, int> occupants = new Dictionary<Rigidbody, int>();
@@ -29,6 +30,7 @@ public class PressurePlate : MonoBehaviour, IActivationSource, IResetlable
     public float RequiredMass => requiredMass;
 
     public event Action<bool> ActivationChanged;
+    public event Action<float, float> MassChanged; // (massa atual, massa necessária), só quando a soma muda
 
     private void Awake()
     {
@@ -63,6 +65,12 @@ public class PressurePlate : MonoBehaviour, IActivationSource, IResetlable
     private void Refresh()
     {
         CurrentMass = ComputeMass();
+
+        if (!Mathf.Approximately(CurrentMass, lastReportedMass))
+        {
+            lastReportedMass = CurrentMass;
+            MassChanged?.Invoke(CurrentMass, requiredMass);
+        }
 
         bool active = occupants.Count > 0 && CurrentMass >= requiredMass - Tolerance;
         if (active == IsActive) return;

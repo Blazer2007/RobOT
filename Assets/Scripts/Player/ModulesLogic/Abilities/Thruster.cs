@@ -9,12 +9,11 @@ using UnityEngine;
 public class Thruster : MonoBehaviour, IRobotAbility
 {
     private ModuleData data;
+    private GameObject boundUser;
     private Rigidbody body;
     private IGroundedState ground;
     private bool used;       // o impulso deste salto já foi gasto
     private float nextUseTime;
-
-    private void Awake() => ResolveReferences();
 
     public void Setup(ModuleData moduleData) => data = moduleData;
 
@@ -26,11 +25,9 @@ public class Thruster : MonoBehaviour, IRobotAbility
 
     public bool CanUse(AbilityContext context)
     {
-        if (data == null) return false;
-        ResolveReferences();
+        if (data == null || !Bind(context)) return false;
 
-        return body != null && ground != null
-            && !used
+        return !used
             && !ground.IsGrounded
             && Time.time >= nextUseTime;
     }
@@ -50,10 +47,22 @@ public class Thruster : MonoBehaviour, IRobotAbility
     // O propulsor é instantâneo: nada a largar
     public void Release() { }
 
-    // A habilidade é filha da personagem (ModuleController instancia-a lá)
-    private void ResolveReferences()
+    // Usa SEMPRE a personagem que está a usar o módulo (o contexto), e não o primeiro
+    // Rigidbody que aparecer acima na hierarquia deste objeto.
+    private bool Bind(AbilityContext context)
     {
-        if (body == null) body = GetComponentInParent<Rigidbody>();
-        if (ground == null) ground = GetComponentInParent<IGroundedState>();
+        GameObject user = context.User;
+        if (user == boundUser && body != null && ground != null) return true;
+
+        boundUser = user;
+        body = user.GetComponent<Rigidbody>();
+        ground = user.GetComponent<IGroundedState>();
+
+        if (body == null || ground == null)
+        {
+            Debug.LogWarning($"{name}: {user.name} precisa de Rigidbody e IGroundedState (PlayerMover).", this);
+            return false;
+        }
+        return true;
     }
 }
