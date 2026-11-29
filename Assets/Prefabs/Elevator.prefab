@@ -339,9 +339,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ElevatorButton
   elevator: {fileID: 2591871474691817863}
-  normalPrompt: "Ir para o pr\xF3ximo n\xEDvel"
-  missingCharactersPrompt: Falta um personagem
   characterChecker: {fileID: 9087361921785170778}
+  goDownPrompt: Descer
+  goUpPrompt: Subir
+  missingCharactersPrompt: Faltam personagens
 --- !u!1 &4605432218311672442
 GameObject:
   m_ObjectHideFlags: 0

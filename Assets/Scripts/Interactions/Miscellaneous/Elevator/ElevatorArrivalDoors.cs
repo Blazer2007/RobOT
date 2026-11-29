@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Abre as portas da cabine uns segundos depois de o elevador chegar ao destino.
+/// Abre as portas da cabine uns segundos depois de o elevador chegar a um piso (em cima ou em baixo).
 /// Escuta o ElevatorMover; o RequirementAnimatorDriver continua genérico.
 /// Se o elevador for reiniciado durante a espera, cancela a abertura pendente.
 /// </summary>
@@ -51,11 +51,9 @@ public class ElevatorArrivalDoors : MonoBehaviour
         pending = StartCoroutine(OpenAfterDelay());
     }
 
-    // false = o elevador foi reiniciado
-    private void OnActivationChanged(bool active)
-    {
-        if (!active) CancelPending();
-    }
+    // Partiu de novo, parou ou foi reiniciado: qualquer abertura pendente deixa de fazer sentido
+    // (o evento "chegou" vem sempre depois do "parou", por isso agenda a abertura a seguir)
+    private void OnActivationChanged(bool active) => CancelPending();
 
     private IEnumerator OpenAfterDelay()
     {

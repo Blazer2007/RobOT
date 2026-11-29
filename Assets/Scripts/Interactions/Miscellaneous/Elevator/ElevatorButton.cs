@@ -1,41 +1,53 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// Botão do elevador (vai no objeto do botão, onde está o collider que o PlayerInteractor deteta).
-/// Só interage; quem se move é o ElevatorMover.
+/// Só interage; quem se move é o ElevatorMover. O texto muda consoante o piso em que está.
 /// </summary>
 public class ElevatorButton : MonoBehaviour, IInteractable
 {
     [SerializeField] private ElevatorMover elevator;
-    [SerializeField] private string normalPrompt = "Ir para o próximo nível";
-    [SerializeField] private string missingCharactersPrompt = "Falta um personagem";
-    [SerializeField] private CheckPlayerCount characterChecker;
-    public string Prompt => allInside ? normalPrompt : missingCharactersPrompt;
-    
+    [SerializeField] private CheckPlayerCount characterChecker; // vazio = não exige as duas personagens
+    [SerializeField][FormerlySerializedAs("normalPrompt")] private string goDownPrompt = "Descer";
+    [SerializeField] private string goUpPrompt = "Subir";
+    [SerializeField] private string missingCharactersPrompt = "Faltam personagens";
+
     private bool allInside;
-    void Awake() 
+
+    public string Prompt
     {
-        if (!characterChecker)
-            Debug.Log("Verificador de jogadores em falta");
+        get
+        {
+            if (!allInside) return missingCharactersPrompt;
+            return elevator != null && elevator.IsAtTop ? goDownPrompt : goUpPrompt;
+        }
     }
+
+    private void Awake()
+    {
+        // Sem verificador, não há condição: pode-se usar sempre
+        allInside = characterChecker == null;
+        if (characterChecker == null)
+            Debug.LogWarning($"{name}: sem CheckPlayerCount; o elevador não exige as duas personagens.", this);
+    }
+
     private void OnEnable()
     {
-        characterChecker.OnAllCharactersInside += AllCharactersInside;
+        if (characterChecker != null) characterChecker.OnAllCharactersInside += OnAllCharactersInside;
     }
+
     private void OnDisable()
     {
-        characterChecker.OnAllCharactersInside -= AllCharactersInside;
+        if (characterChecker != null) characterChecker.OnAllCharactersInside -= OnAllCharactersInside;
     }
-    private void AllCharactersInside(bool allCharInside) 
-    {
-        allInside = allCharInside;
-        if (!allCharInside)
-            Debug.Log("Faltam Personagens");
-    }
+
+    private void OnAllCharactersInside(bool allCharactersInside) => allInside = allCharactersInside;
+
     public bool CanInteract(GameObject interactor) => elevator != null && elevator.CanStart;
 
     public void Interact(GameObject interactor)
     {
-        if (CanInteract(interactor) && allInside) elevator.StartDescent();
+        if (CanInteract(interactor) && allInside) elevator.Travel();
     }
 }
