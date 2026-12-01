@@ -21,6 +21,7 @@ public class ModulePickup : MonoBehaviour, IInteractable, IModuleInfo, IResetlab
     // IModuleInfo (delegado nos dados)
     public string ModuleName => data.ModuleName;
     public ModuleSlotType SlotType => data.SlotType;
+    public float Mass => data.Mass;
 
     // IInteractable
     public string Prompt => $"E - Apanhar {data.ModuleName}";
@@ -57,6 +58,7 @@ public class ModulePickup : MonoBehaviour, IInteractable, IModuleInfo, IResetlab
 
     public void DropAt(Vector3 position, Quaternion rotation)
     {
+        initialPosition.y = position.y;
         IsHeld = false;
         gameObject.SetActive(true);
         transform.SetPositionAndRotation(position, rotation);

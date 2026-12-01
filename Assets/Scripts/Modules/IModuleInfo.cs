@@ -1,4 +1,4 @@
-// O inventário só precisa de saber o nome e em que tipo de slot o módulo cabe.
+// O inventário só precisa de saber o nome, o tipo de slot e o peso do módulo.
 // Assim depende desta abstração (DIP) e não do ScriptableObject concreto,
 // o que permite testá-lo sem assets nem cena.
 
@@ -12,4 +12,5 @@ public interface IModuleInfo
 {
     string ModuleName { get; }
     ModuleSlotType SlotType { get; }
+    float Mass { get; } // peso do módulo enquanto está no inventário de uma personagem
 }

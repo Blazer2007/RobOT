@@ -27,6 +27,19 @@ public class ModuleInventory
     public int SelectedIndex { get; private set; }
     public IModuleInfo SelectedMain => mainSlots[SelectedIndex];
 
+    // Peso de tudo o que a personagem leva agora. É sempre recalculado a partir dos slots
+    // (nunca somado/subtraído aos poucos), por isso não acumula erros ao apanhar e largar.
+    public float TotalMass
+    {
+        get
+        {
+            float total = Extra != null ? Extra.Mass : 0f;
+            for (int i = 0; i < MainSlotCount; i++)
+                if (mainSlots[i] != null) total += mainSlots[i].Mass;
+            return total;
+        }
+    }
+
     public event Action<IModuleInfo> ModuleAcquired;
     public event Action<IModuleInfo> ModuleDropped;
     public event Action<int> SelectionChanged;

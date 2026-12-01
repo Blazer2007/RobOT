@@ -17,6 +17,10 @@ public class ModuleData : ScriptableObject, IModuleInfo
     [field: SerializeField] public ModuleSlotType SlotType { get; private set; } = ModuleSlotType.Main;
     [field: SerializeField] public ModuleActivation Activation { get; private set; } = ModuleActivation.Click;
 
+    // Peso do próprio módulo: soma-se à massa da personagem que o leva (ver CharacterMass).
+    // Não confundir com MaxMass, que é a massa máxima que a habilidade consegue levantar.
+    [field: SerializeField, Min(0f)] public float Mass { get; private set; } = 1f;
+
     // Parâmetros das habilidades
     [field: SerializeField] public float Range { get; private set; } = 5f;
     [field: SerializeField] public float Force { get; private set; } = 10f;

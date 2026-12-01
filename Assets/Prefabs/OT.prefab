@@ -21,9 +21,10 @@ GameObject:
   - component: {fileID: 246435642662778019}
   - component: {fileID: 7551218775778582827}
   - component: {fileID: 7177320099466189063}
+  - component: {fileID: 2806541619107604708}
   m_Layer: 8
   m_Name: OT
-  m_TagString: Untagged
+  m_TagString: OT
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -36,7 +37,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6597422080298658342}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 47.893, y: 23.368, z: -54.439}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -260,6 +261,19 @@ MonoBehaviour:
   dropKey: 113
   slot1Key: 49
   slot2Key: 50
+--- !u!114 &2806541619107604708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6597422080298658342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62f2009beaaaee44b88375414cab9dbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterMass
+  modules: {fileID: 7177320099466189063}
 --- !u!1 &6684408581737555219
 GameObject:
   m_ObjectHideFlags: 0

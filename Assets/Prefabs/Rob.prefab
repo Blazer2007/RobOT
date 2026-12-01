@@ -111,9 +111,10 @@ GameObject:
   - component: {fileID: 294644732586769198}
   - component: {fileID: 8255978087100702500}
   - component: {fileID: 259822283970189312}
+  - component: {fileID: 7738332662575264820}
   m_Layer: 7
   m_Name: Rob
-  m_TagString: Player
+  m_TagString: Rob
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -299,6 +300,19 @@ MonoBehaviour:
   dropKey: 113
   slot1Key: 49
   slot2Key: 50
+--- !u!114 &7738332662575264820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5532931502435102370}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62f2009beaaaee44b88375414cab9dbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterMass
+  modules: {fileID: 259822283970189312}
 --- !u!1 &8536012149131171657
 GameObject:
   m_ObjectHideFlags: 0

@@ -8,11 +8,13 @@ public class ModuleInventoryTests
     {
         public string ModuleName { get; }
         public ModuleSlotType SlotType { get; }
+        public float Mass { get; }
 
-        public FakeModule(string name, ModuleSlotType type = ModuleSlotType.Main)
+        public FakeModule(string name, ModuleSlotType type = ModuleSlotType.Main, float mass = 0f)
         {
             ModuleName = name;
             SlotType = type;
+            Mass = mass;
         }
     }
 
@@ -23,11 +25,11 @@ public class ModuleInventoryTests
     public void SetUp()
     {
         inventory = new ModuleInventory();
-        arm = new FakeModule("Braço");
-        lantern = new FakeModule("Lanterna");
-        shield = new FakeModule("Escudo");
-        thruster = new FakeModule("Propulsor", ModuleSlotType.Extra);
-        hook = new FakeModule("Gancho", ModuleSlotType.Extra);
+        arm = new FakeModule("Braço", mass: 1.5f);
+        lantern = new FakeModule("Lanterna", mass: 1f);
+        shield = new FakeModule("Escudo", mass: 2f);
+        thruster = new FakeModule("Propulsor", ModuleSlotType.Extra, 0.5f);
+        hook = new FakeModule("Gancho", ModuleSlotType.Extra, 0.25f);
     }
 
     // --- Apanhar principais ---
@@ -262,5 +264,94 @@ public class ModuleInventoryTests
         inventory.TryPickup(arm);
 
         Assert.IsFalse(inventory.Contains(null));
+    }
+
+    // --- Massa total (TotalMass) ---
+
+    [Test]
+    public void TotalMass_EmptyInventory_IsZero()
+    {
+        Assert.AreEqual(0f, inventory.TotalMass, 0.0001f);
+    }
+
+    [Test]
+    public void TotalMass_AfterPickupMain_IsModuleMass()
+    {
+        inventory.TryPickup(arm);
+
+        Assert.AreEqual(1.5f, inventory.TotalMass, 0.0001f);
+    }
+
+    [Test]
+    public void TotalMass_MainAndExtra_SumsBoth()
+    {
+        inventory.TryPickup(arm);
+        inventory.TryPickup(thruster);
+
+        Assert.AreEqual(2f, inventory.TotalMass, 0.0001f);
+    }
+
+    [Test]
+    public void TotalMass_FullSlotsSwap_ReplacesDroppedModuleMass()
+    {
+        inventory.TryPickup(arm);
+        inventory.TryPickup(lantern);
+        inventory.TryPickup(shield); // troca com o selecionado (lanterna)
+
+        Assert.AreEqual(3.5f, inventory.TotalMass, 0.0001f); // braço 1.5 + escudo 2
+    }
+
+    [Test]
+    public void TotalMass_ExtraSwap_ReplacesExtraMass()
+    {
+        inventory.TryPickup(thruster);
+        inventory.TryPickup(hook);
+
+        Assert.AreEqual(0.25f, inventory.TotalMass, 0.0001f);
+    }
+
+    [Test]
+    public void TotalMass_AfterDropMain_RemovesModuleMass()
+    {
+        inventory.TryPickup(arm);
+        inventory.TryPickup(thruster);
+        inventory.DropSelectedMain();
+
+        Assert.AreEqual(0.5f, inventory.TotalMass, 0.0001f);
+    }
+
+    [Test]
+    public void TotalMass_AfterDropExtra_RemovesExtraMass()
+    {
+        inventory.TryPickup(arm);
+        inventory.TryPickup(thruster);
+        inventory.DropExtra();
+
+        Assert.AreEqual(1.5f, inventory.TotalMass, 0.0001f);
+    }
+
+    [Test]
+    public void TotalMass_RepeatedPickupAndDrop_ReturnsExactlyToZero()
+    {
+        for (int i = 0; i < 100; i++)
+        {
+            inventory.TryPickup(arm);
+            inventory.TryPickup(thruster);
+            inventory.DropSelectedMain();
+            inventory.DropExtra();
+        }
+
+        Assert.AreEqual(0f, inventory.TotalMass); // sem tolerância: não há acumulação de erro
+    }
+
+    [Test]
+    public void TotalMass_InsideAcquiredEvent_AlreadyIncludesNewModule()
+    {
+        float massSeen = -1f;
+        inventory.ModuleAcquired += _ => massSeen = inventory.TotalMass;
+
+        inventory.TryPickup(arm);
+
+        Assert.AreEqual(1.5f, massSeen, 0.0001f);
     }
 }

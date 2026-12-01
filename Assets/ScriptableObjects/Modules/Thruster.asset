@@ -12,10 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8b46746f3dcfd544a9525acc8394294, type: 3}
   m_Name: Thruster
   m_EditorClassIdentifier: RobOT.Modules::ModuleData
-  <ModuleName>k__BackingField: "M\xF3dulo"
+  <ModuleName>k__BackingField: Thruster
   <Icon>k__BackingField: {fileID: 21300000, guid: ebb0ad55b5527724683f6b4d26f4b967, type: 3}
   <SlotType>k__BackingField: 1
   <Activation>k__BackingField: 1
+  <Mass>k__BackingField: 0.5
   <Range>k__BackingField: 5
   <Force>k__BackingField: 8
   <Cooldown>k__BackingField: 0
