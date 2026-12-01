@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "RobOT.Modules",
+        "RobOT.Mass",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
