@@ -8,6 +8,8 @@ using UnityEngine;
 /// - IMovingSurface: o Rob e o O.T são levados a bordo (como na MovingPlatform).
 /// - IActivationSource: IsActive = "em viagem" (a esperar para partir ou a mover-se). Quem quiser
 ///   reagir (portas da cabine a fechar, por exemplo) usa um ActivationRequirement.
+/// - Requisito opcional (IRequirement, ex.: ElevatorLoadLimit): sem ele cumprido, não parte; se deixar de
+///   estar cumprido durante a espera, a partida é cancelada.
 /// Estados: Idle (parado num piso) -> Waiting (espera) -> Moving -> Idle no outro piso.
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
@@ -18,8 +20,10 @@ public class ElevatorMover : MonoBehaviour, IMovingSurface, IActivationSource, I
     [SerializeField] private Vector3 moveOffset = new Vector3(0f, -3f, 0f); // piso de baixo, relativo ao de cima (mundo)
     [SerializeField][Range(1f, 3f)] private float speed = 3f;
     [SerializeField] private float startDelay = 2f; // espera entre carregar no botão e arrancar
+    [SerializeField] private MonoBehaviour travelRequirementBehaviour; // opcional: IRequirement que tem de estar cumprido para partir
 
     private Rigidbody body;
+    private IRequirement travelRequirement;
     private Vector3 topPosition;
     private Vector3 bottomPosition;
     private Vector3 targetPosition;
@@ -29,6 +33,7 @@ public class ElevatorMover : MonoBehaviour, IMovingSurface, IActivationSource, I
 
     public Vector3 Velocity { get; private set; }
     public bool CanStart => state == State.Idle;
+    public bool TravelAllowed => travelRequirement == null || travelRequirement.IsMet; // false = por exemplo, sobrecarregado
     public bool IsAtTop => atTop;                // só é fiável com o elevador parado
     public bool IsActive => state != State.Idle; // true = em viagem
 
@@ -41,6 +46,10 @@ public class ElevatorMover : MonoBehaviour, IMovingSurface, IActivationSource, I
         body.isKinematic = true;
         body.interpolation = RigidbodyInterpolation.Interpolate;
 
+        travelRequirement = travelRequirementBehaviour as IRequirement;
+        if (travelRequirementBehaviour != null && travelRequirement == null)
+            Debug.LogError($"{name}: {travelRequirementBehaviour.GetType().Name} não implementa IRequirement.", this);
+
         // Guardamos as posições uma só vez: os destinos não "fogem" a cada passo
         topPosition = transform.position;
         bottomPosition = topPosition + moveOffset;
@@ -50,7 +59,7 @@ public class ElevatorMover : MonoBehaviour, IMovingSurface, IActivationSource, I
     // Vai para o outro piso (de cima para baixo e vice-versa)
     public void Travel()
     {
-        if (state != State.Idle) return;
+        if (state != State.Idle || !TravelAllowed) return;
 
         targetPosition = atTop ? bottomPosition : topPosition;
         timer = startDelay;
@@ -65,7 +74,11 @@ public class ElevatorMover : MonoBehaviour, IMovingSurface, IActivationSource, I
             case State.Waiting:
                 Velocity = Vector3.zero;
                 timer -= Time.fixedDeltaTime;
-                if (timer <= 0f) state = State.Moving;
+                if (timer <= 0f)
+                {
+                    if (TravelAllowed) state = State.Moving;
+                    else CancelTravel(); // ficou sobrecarregado durante a espera
+                }
                 break;
 
             case State.Moving:
@@ -76,6 +89,14 @@ public class ElevatorMover : MonoBehaviour, IMovingSurface, IActivationSource, I
                 Velocity = Vector3.zero;
                 break;
         }
+    }
+
+    // Volta a Idle no mesmo piso. O ActivationChanged(false) faz as portas da cabine reabrir.
+    private void CancelTravel()
+    {
+        state = State.Idle;
+        Velocity = Vector3.zero;
+        ActivationChanged?.Invoke(false);
     }
 
     private void MoveStep()

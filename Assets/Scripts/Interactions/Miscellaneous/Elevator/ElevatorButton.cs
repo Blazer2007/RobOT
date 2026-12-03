@@ -12,6 +12,7 @@ public class ElevatorButton : MonoBehaviour, IInteractable
     [SerializeField][FormerlySerializedAs("normalPrompt")] private string goDownPrompt = "Descer";
     [SerializeField] private string goUpPrompt = "Subir";
     [SerializeField] private string missingCharactersPrompt = "Faltam personagens";
+    [SerializeField] private string blockedPrompt = "Sobrecarregado"; // o elevador tem um requisito de partida por cumprir
 
     private bool allInside;
 
@@ -20,6 +21,7 @@ public class ElevatorButton : MonoBehaviour, IInteractable
         get
         {
             if (!allInside) return missingCharactersPrompt;
+            if (elevator != null && !elevator.TravelAllowed) return blockedPrompt;
             return elevator != null && elevator.IsAtTop ? goDownPrompt : goUpPrompt;
         }
     }

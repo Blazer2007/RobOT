@@ -4,8 +4,8 @@ using UnityEngine;
 
 /// <summary>
 /// Mede a massa (Rigidbody.mass) de tudo o que está dentro do trigger deste objeto e ativa
-/// quando o total chega à massa necessária (regra em MassRule). Extraído da PressurePlate
-/// para ser reutilizado por outros mecanismos (elevador, piso, ...).
+/// quando a regra (IMassRule) é cumprida: massa mínima (placas) ou sobrecarga (elevador, piso).
+/// Extraído da PressurePlate para ser reutilizado por outros mecanismos.
 ///
 /// Não tem campos no Inspector: quem o usa diz o que quer medir através de Configure().
 /// Assim cada utilizador (ex.: PressurePlate) mantém a sua própria configuração.
@@ -16,7 +16,7 @@ using UnityEngine;
 public class MassSensor : MonoBehaviour, IActivationSource
 {
     private LayerMask activators = ~0;
-    private float requiredMass = 1f;
+    private IMassRule rule = new MinimumMassRule(1f);
     private float lastReportedMass = -1f;
 
     // Rigidbody -> número de colliders desse corpo dentro do trigger
@@ -26,15 +26,19 @@ public class MassSensor : MonoBehaviour, IActivationSource
     public bool IsActive { get; private set; }
     public float CurrentMass { get; private set; }
     public int OccupantCount => occupants.Count;
-    public float RequiredMass => requiredMass;
+    public float RequiredMass => rule.Threshold; // massa mínima ou limite, consoante a regra
 
     public event Action<bool> ActivationChanged;   // true = ativou, false = desativou
-    public event Action<float, float> MassChanged; // (massa atual, massa necessária), só quando a soma muda
+    public event Action<float, float> MassChanged; // (massa atual, limiar da regra), só quando a soma muda
 
-    public void Configure(LayerMask activatorLayers, float massRequired)
+    // Atalho para o caso mais comum: ativa quando a massa chega a massRequired (placas)
+    public void Configure(LayerMask activatorLayers, float massRequired) =>
+        Configure(activatorLayers, new MinimumMassRule(massRequired));
+
+    public void Configure(LayerMask activatorLayers, IMassRule massRule)
     {
         activators = activatorLayers;
-        requiredMass = massRequired;
+        rule = massRule ?? throw new ArgumentNullException(nameof(massRule));
     }
 
     private void OnTriggerEnter(Collider other)
@@ -67,10 +71,10 @@ public class MassSensor : MonoBehaviour, IActivationSource
         if (!Mathf.Approximately(CurrentMass, lastReportedMass))
         {
             lastReportedMass = CurrentMass;
-            MassChanged?.Invoke(CurrentMass, requiredMass);
+            MassChanged?.Invoke(CurrentMass, rule.Threshold);
         }
 
-        bool active = MassRule.IsSatisfied(occupants.Count, CurrentMass, requiredMass);
+        bool active = rule.IsSatisfied(occupants.Count, CurrentMass);
         if (active == IsActive) return;
 
         IsActive = active;

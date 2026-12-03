@@ -12,4 +12,10 @@ public static class MassRule
     {
         return occupantCount > 0 && totalMass >= requiredMass - Tolerance;
     }
+
+    /// <summary>Sobrecarga: há ocupantes e a massa total passa do limite (igual ao limite ainda é aceite).</summary>
+    public static bool IsExceeded(int occupantCount, float totalMass, float maxMass)
+    {
+        return occupantCount > 0 && totalMass > maxMass + Tolerance;
+    }
 }
