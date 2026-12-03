@@ -1,122 +1,78 @@
-
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class LaserBeam : MonoBehaviour
+/// <summary>
+/// Emissor do laser: só sabe da GEOMETRIA do feixe e de quais troços estão visíveis.
+/// - Quem o desenha é o LaserBeamRenderer (escuta SegmentsChanged).
+/// - Quem deteta quem o atravessa é o LaserSensor.
+/// - É um IActivatable: pode ser ligado/desligado por requisitos ou ações.
+/// A regra de cortar o feixe nos obstáculos está em LaserSegmenter (lógica pura, testada).
+/// O feixe vai do centro para os dois lados ao longo do eixo X (transform.right).
+/// </summary>
+public class LaserBeam : MonoBehaviour, IActivatable
 {
-    [Header("Laser Settings")]
+    [Header("Geometria")]
     [SerializeField] private float length = 10f;
-    [SerializeField] private float laserWidth = 0.04f;
     [SerializeField] private float detectionRadius = 0.05f;
 
-    [Header("Detection")]
+    [Header("Corte visual do feixe")]
     [SerializeField] private LayerMask obstacleMask = ~0;
     [SerializeField] private float sampleSpacing = 0.05f;
 
-    [Header("Visual")]
-    [SerializeField] private Material laserMaterial;
-    [SerializeField] private Color laserColor = Color.red;
+    [SerializeField] private bool startOn = true;
 
-    private readonly List<LineRenderer> segments = new();
+    private readonly List<LaserSegment> segments = new List<LaserSegment>();
+    private bool[] blocked = Array.Empty<bool>();
 
-    private void Update()
+    public bool IsOn { get; private set; }
+    public float Length => length;
+    public float DetectionRadius => detectionRadius;
+    public Vector3 Direction => transform.right;
+    public Vector3 StartPoint => transform.position - Direction * length / 2f;
+    public Vector3 EndPoint => StartPoint + Direction * length;
+
+    // Os troços visíveis mudaram (lista vazia = feixe desligado). A lista é reutilizada: não a guardes.
+    public event Action<LaserBeam, IReadOnlyList<LaserSegment>> SegmentsChanged;
+
+    private void Awake() => IsOn = startOn;
+
+    public void SetLength(float value) => length = value;
+
+    public void SetOn(bool on)
     {
-        UpdateLaser();
+        if (on == IsOn) return;
+
+        IsOn = on;
+        if (!on)
+        {
+            segments.Clear();
+            SegmentsChanged?.Invoke(this, segments);
+        }
     }
-    public void SetLength(float value)
+
+    // Física só no FixedUpdate: é quando o estado dos colliders muda
+    private void FixedUpdate()
     {
-        length = value;
+        if (!IsOn) return;
+
+        SampleBlockedPoints();
+        LaserSegmenter.Build(blocked, length, sampleSpacing, segments);
+        SegmentsChanged?.Invoke(this, segments);
     }
-    private void UpdateLaser()
+
+    private void SampleBlockedPoints()
     {
-        Vector3 direction = transform.right;
-
-        Vector3 start = transform.position - direction * length / 2f;
-
         int samples = Mathf.CeilToInt(length / sampleSpacing);
+        if (blocked.Length != samples + 1) blocked = new bool[samples + 1];
 
-        int segmentIndex = 0;
-        bool segmentOpen = false;
-        Vector3 segmentStart = Vector3.zero;
+        Vector3 start = StartPoint;
+        Vector3 direction = Direction;
 
         for (int i = 0; i <= samples; i++)
         {
             float distance = Mathf.Min(i * sampleSpacing, length);
-
-            Vector3 point = start + direction * distance;
-
-            bool blocked = Physics.CheckSphere(
-                point,
-                detectionRadius,
-                obstacleMask,
-                QueryTriggerInteraction.Ignore
-            );
-
-            if (!blocked && !segmentOpen)
-            {
-                segmentStart = point;
-                segmentOpen = true;
-            }
-
-            bool isLast = i == samples;
-
-            if ((blocked || isLast) && segmentOpen)
-            {
-                Vector3 segmentEnd = blocked
-                    ? point - direction * sampleSpacing
-                    : point;
-
-                if (segmentEnd != segmentStart)
-                {
-                    DrawSegment(
-                        segmentIndex,
-                        segmentStart,
-                        segmentEnd
-                    );
-
-                    segmentIndex++;
-                }
-
-                segmentOpen = false;
-            }
+            blocked[i] = Physics.CheckSphere(start + direction * distance, detectionRadius, obstacleMask, QueryTriggerInteraction.Ignore);
         }
-
-        // Hide unused segments
-        for (int i = segmentIndex; i < segments.Count; i++)
-        {
-            segments[i].enabled = false;
-        }
-    }
-
-    private void DrawSegment(
-        int index,
-        Vector3 start,
-        Vector3 end)
-    {
-        while (segments.Count <= index)
-        {
-            GameObject segment = new GameObject("LaserSegment");
-
-            segment.transform.SetParent(transform);
-
-            LineRenderer line =
-                segment.AddComponent<LineRenderer>();
-
-            line.useWorldSpace = true;
-            line.positionCount = 2;
-            line.startWidth = laserWidth;
-            line.endWidth = laserWidth;
-            line.material = laserMaterial;
-            line.startColor = laserColor;
-            line.endColor = laserColor;
-
-            segments.Add(line);
-        }
-
-        LineRenderer renderer = segments[index];
-
-        renderer.enabled = true;
-        renderer.SetPosition(0, start);
-        renderer.SetPosition(1, end);
     }
 }

@@ -1,45 +1,70 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Propells objects to the direction the fan is looking
+/// Ventoinha: empurra os objetos que estão dentro do trigger na direção para onde olha.
+/// - É um IActivatable: pode ser ligada/desligada por requisitos (RequirementActivator) ou por
+///   ações (SetActivatablesAction), sem que a ventoinha saiba quem a controla.
+/// - A lei da força (diminui com a distância) está em FanForceModel, lógica pura e testada.
+/// - Cada corpo recebe a força uma só vez por passo de física, mesmo com vários colliders.
 /// </summary>
-public class FanPropelling : MonoBehaviour
+public class FanPropelling : MonoBehaviour, IActivatable
 {
-    [SerializeField][Range(0, 100)] private float force = 10f; // The amount of force that the fan applies to objects
-    [SerializeField][Range(0, 1)] private float forceOverDistance = 0.1f; // The amount of force that is lost per unit of distance from the fan
-    [SerializeField] private LayerMask affectedLayers = ~0; // The layers of objects that the fan affects
-    
-    private void OnTriggerStay(Collider other)
+    [SerializeField][Range(0, 100)] private float force = 10f;               // força aplicada junto à ventoinha
+    [SerializeField][Range(0, 1)] private float forceOverDistance = 0.1f;    // força perdida por unidade de distância
+    [SerializeField] private LayerMask affectedLayers = ~0;                  // layers afetadas
+    [SerializeField] private bool startOn = true;
+
+    // Rigidbody -> número de colliders desse corpo dentro do trigger
+    private readonly Dictionary<Rigidbody, int> bodies = new Dictionary<Rigidbody, int>();
+    private readonly List<Rigidbody> stale = new List<Rigidbody>();
+
+    public bool IsOn { get; private set; }
+
+    private void Awake() => IsOn = startOn;
+
+    public void SetOn(bool on) => IsOn = on;
+
+    private void OnTriggerEnter(Collider other)
     {
-        // Check if the object is on the affected layers
-        if ((affectedLayers.value & (1 << other.gameObject.layer)) == 0)
-            return;
-        // Calculate the distance from the fan to the object
-        float distance = Vector3.Distance(transform.position, other.transform.position);
-        // Calculate the force to apply based on distance
-        float appliedForce = Mathf.Max(0, force - (distance * forceOverDistance));
-        Debug.Log($"Applying force of {appliedForce} to {other.name} at distance {distance}");
-        // Apply the force in the direction the fan is facing
         Rigidbody rb = other.attachedRigidbody;
-        if (rb != null)
-        {
-            rb.AddForce(transform.forward * appliedForce, ForceMode.Force);
-        }
+        if (rb == null || (affectedLayers.value & (1 << other.gameObject.layer)) == 0) return;
+
+        bodies[rb] = bodies.TryGetValue(rb, out int count) ? count + 1 : 1;
     }
-    //private void OnDrawGizmosSelected()
-    //{
-    //    // Draw a line in the direction the fan is facing to visualize the force direction
-    //    Gizmos.color = Color.red;
-    //    Gizmos.DrawLine(transform.position, transform.position + transform.forward * 2f);
-    //    // Draw the aplied force in sections of 1 unit to visualize the force over distance
-    //    for (float i = 0; i < force / forceOverDistance; i++)
-    //    {
-    //        float appliedForce = Mathf.Max(0, force - (i * forceOverDistance)); // Calculate the force to apply based on distance
-    //        Gizmos.color = Color.Lerp(Color.red, Color.green, appliedForce / force); // Color the line based on the force applied
-    //        Gizmos.DrawLine(transform.position + transform.forward * i, transform.position + transform.forward * (i + 1)); // Draw a line for each unit of distance
-    //    }
-    //    //Draw a sphere at the end of the force line to visualize the maximum distance the fan can affect objects
-    //    Gizmos.color = Color.blue;
-    //    Gizmos.DrawWireSphere(transform.position + transform.forward * (force / forceOverDistance), 0.1f);
-    //}
+
+    private void OnTriggerExit(Collider other)
+    {
+        Rigidbody rb = other.attachedRigidbody;
+        if (rb == null || !bodies.TryGetValue(rb, out int count)) return;
+
+        if (count <= 1) bodies.Remove(rb);
+        else bodies[rb] = count - 1;
+    }
+
+    private void FixedUpdate()
+    {
+        if (!IsOn) return;
+
+        stale.Clear();
+
+        foreach (KeyValuePair<Rigidbody, int> pair in bodies)
+        {
+            Rigidbody rb = pair.Key;
+
+            if (rb == null || !rb.gameObject.activeInHierarchy)
+            {
+                stale.Add(rb);
+                continue;
+            }
+
+            if (rb.isKinematic) continue;
+
+            float distance = Vector3.Distance(transform.position, rb.position);
+            float applied = FanForceModel.ForceAtDistance(force, forceOverDistance, distance);
+            rb.AddForce(transform.forward * applied, ForceMode.Force);
+        }
+
+        foreach (Rigidbody rb in stale) bodies.Remove(rb);
+    }
 }

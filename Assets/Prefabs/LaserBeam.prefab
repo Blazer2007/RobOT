@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 660819698200516814}
   - component: {fileID: 6102781676380029688}
   - component: {fileID: 2214148256178492394}
+  - component: {fileID: 8425246205315602203}
+  - component: {fileID: 7521976278247768659}
   m_Layer: 0
   m_Name: LaserBeam
   m_TagString: Untagged
@@ -156,11 +158,39 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   length: 10
-  laserWidth: 0.04
   detectionRadius: 0.05
   obstacleMask:
     serializedVersion: 2
     m_Bits: 4294967295
   sampleSpacing: 0.05
+  startOn: 1
+--- !u!114 &8425246205315602203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3182469143544786250}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09589508559b2f944a0453c12ea4d7be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LaserBeamRenderer
+  laserWidth: 0.04
   laserMaterial: {fileID: 2100000, guid: 7286457fbcc979d439400e3771006c83, type: 2}
   laserColor: {r: 1, g: 0, b: 0, a: 1}
+--- !u!114 &7521976278247768659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3182469143544786250}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa51991436fc0be4793c8f9f6b177799, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LaserSensor
+  triggerMask:
+    serializedVersion: 2
+    m_Bits: 1920
