@@ -85,6 +85,7 @@ public class LaserWall : MonoBehaviour, IActivatable, IActivationSource, IInstig
         if (active == IsActive) return;
 
         IsActive = active;
+        Debug.Log($"LaserWall: ActivationChanged to {active} by {who?.name ?? "none"}");
         ActivationChanged?.Invoke(active);
     }
 }

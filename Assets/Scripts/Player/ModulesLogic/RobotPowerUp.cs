@@ -5,10 +5,11 @@ public class RobotPowerUp : MonoBehaviour
 {
     [SerializeField] private MonoBehaviour sourceBehaviour;
     [SerializeField] private Behaviour[] enableOnPowerUp; //Lista de componentes do O.T                                         
-
+    public bool startPowered = false; //Indica se o O.T começa ligado ou desligado
     private IActivationSource source;
 
-    public bool IsPowered { get; private set; }
+    public bool IsPowered { get => startPowered; private set => startPowered = value; }
+
     public event Action PoweredOn;
 
     private void Awake()

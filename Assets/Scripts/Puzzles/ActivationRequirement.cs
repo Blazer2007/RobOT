@@ -7,7 +7,7 @@ public class ActivationRequirement : MonoBehaviour, IRequirement
     [SerializeField] private bool invert;                      // cumprido quando a fonte está INATIVA
 
     private IActivationSource source;
-    private bool resolved;
+    private bool resolved; // true = já tentei resolver a fonte (mesmo que não tenha encontrado nenhuma)
 
     public event Action Changed;
 
@@ -19,7 +19,7 @@ public class ActivationRequirement : MonoBehaviour, IRequirement
         {
             if (!resolved)
             {
-                resolved = true;
+                resolved = true; // só tento resolver uma vez, mesmo que não encontre nenhuma fonte
                 source = sourceBehaviour != null
                     ? sourceBehaviour.GetComponent<IActivationSource>()
                     : GetComponent<IActivationSource>();

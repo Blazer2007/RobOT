@@ -49383,6 +49383,10 @@ PrefabInstance:
       propertyPath: characterChecker
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 2591871474691817863, guid: 481e808f117705743886ac2fafd0cc75, type: 3}
+      propertyPath: travelRequirementBehaviour
+      value: 
+      objectReference: {fileID: 1938827136}
     - target: {fileID: 5131859834096532884, guid: 481e808f117705743886ac2fafd0cc75, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.09064299
@@ -49465,6 +49469,17 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   maxMass: 4.5
+--- !u!114 &1938827136 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9087361921785170778, guid: 481e808f117705743886ac2fafd0cc75, type: 3}
+  m_PrefabInstance: {fileID: 1938827132}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1938827134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72b64439b2dba8347922edd96789e92f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CheckPlayerCount
 --- !u!1001 &1943421289
 PrefabInstance:
   m_ObjectHideFlags: 0
