@@ -10,6 +10,8 @@ public class ModulePickup : MonoBehaviour, IInteractable, IModuleInfo, IResetlab
 {
     [SerializeField] private ModuleData data;
     [SerializeField] private Vector3 fallLimitY = new Vector3(0, -20, 0); // abaixo disto volta ao sítio original
+    [Tooltip("Só estas personagens o podem apanhar. Vazio = qualquer uma.")]
+    [SerializeField] private ControllableCharacter[] onlyFor;
 
     private Rigidbody body;
     private Vector3 initialPosition;
@@ -27,11 +29,18 @@ public class ModulePickup : MonoBehaviour, IInteractable, IModuleInfo, IResetlab
     public string Prompt => $"E - Apanhar {data.ModuleName}";
 
     public bool CanInteract(GameObject interactor) =>
-        !IsHeld && interactor.TryGetComponent<ModuleController>(out _);
+        !IsHeld && interactor.TryGetComponent<ModuleController>(out _) && IsAllowed(interactor);
+
+    private bool IsAllowed(GameObject interactor)
+    {
+        if (onlyFor == null || onlyFor.Length == 0) return true;
+        ControllableCharacter who = interactor.GetComponentInParent<ControllableCharacter>();
+        return who != null && System.Array.IndexOf(onlyFor, who) >= 0;
+    }
 
     public void Interact(GameObject interactor)
     {
-        if (interactor.TryGetComponent<ModuleController>(out var controller))
+        if (IsAllowed(interactor) && interactor.TryGetComponent<ModuleController>(out var controller))
             controller.TryPickup(this);
     }
 
