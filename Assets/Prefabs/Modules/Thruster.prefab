@@ -389,6 +389,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ModulePickup
   data: {fileID: 11400000, guid: cc0a1a44a1e978b42b61b44984a5447b, type: 2}
   fallLimitY: {x: 0, y: -20, z: 0}
+  onlyFor: []
 --- !u!114 &4273868127426668976
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -11,7 +11,7 @@ public class ModulePickup : MonoBehaviour, IInteractable, IModuleInfo, IResetlab
     [SerializeField] private ModuleData data;
     [SerializeField] private Vector3 fallLimitY = new Vector3(0, -20, 0); // abaixo disto volta ao sítio original
     [Tooltip("Só estas personagens o podem apanhar. Vazio = qualquer uma.")]
-    [SerializeField] private ControllableCharacter[] onlyFor;
+    [SerializeField] private ControllableCharacter[] onlyFor; // Caso seja vazio, qualquer personagem pode apanhar. Caso contrário, só as listadas podem.
 
     private Rigidbody body;
     private Vector3 initialPosition;

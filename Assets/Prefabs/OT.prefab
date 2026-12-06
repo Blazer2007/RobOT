@@ -118,6 +118,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RobotPowerUp
   sourceBehaviour: {fileID: 0}
   enableOnPowerUp: []
+  startPowered: 0
 --- !u!135 &567537734053438591
 SphereCollider:
   m_ObjectHideFlags: 0

@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Parede de lasers: cria várias linhas de laser paralelas e funciona como UM só objeto
+/// Parede de lasers: cria várias linhas de laser (LaserBeam ou RayLaserBeam, qualquer ILaserBeam)
+/// paralelas e funciona como UM só objeto
 /// para o resto do jogo (composição):
 /// - IActivatable: liga/desliga todas as linhas de uma vez.
 /// - IActivationSource: ativa quando QUALQUER linha é atravessada (usa o LaserSensor de cada linha).
@@ -13,13 +14,14 @@ using UnityEngine;
 public class LaserWall : MonoBehaviour, IActivatable, IActivationSource, IInstigatorProvider
 {
     [Header("Configuração")]
-    [SerializeField] private LaserBeam laserPrefab;
+    [SerializeField] private MonoBehaviour laserPrefab; // prefab de um laser (tem de ter um ILaserBeam)
     [SerializeField, Min(1)] private int lineCount = 1;
     [SerializeField] private float spacing = 0.5f;
+    [SerializeField] private Vector3 spreadAxis = Vector3.up; // eixo local ao longo do qual as linhas se distribuem
     [SerializeField] private float laserLength = 10f;
     [SerializeField] private bool startOn = true;
 
-    private readonly List<LaserBeam> beams = new List<LaserBeam>();
+    private readonly List<ILaserBeam> beams = new List<ILaserBeam>();
     private readonly List<LaserSensor> sensors = new List<LaserSensor>();
 
     public bool IsOn { get; private set; }
@@ -41,24 +43,33 @@ public class LaserWall : MonoBehaviour, IActivatable, IActivationSource, IInstig
     public void SetOn(bool on)
     {
         IsOn = on;
-        foreach (LaserBeam beam in beams) beam.SetOn(on);
+        foreach (ILaserBeam beam in beams) beam.SetOn(on);
     }
 
     private void CreateLasers()
     {
+        if (laserPrefab == null || laserPrefab.GetComponent<ILaserBeam>() == null)
+        {
+            Debug.LogError($"{name}: o Laser Prefab tem de ter um componente que implemente ILaserBeam (LaserBeam ou RayLaserBeam).", this);
+            return;
+        }
+
+        Vector3 axis = spreadAxis.sqrMagnitude > 0.0001f ? spreadAxis.normalized : Vector3.up;
+
         for (int i = 0; i < lineCount; i++)
         {
-            LaserBeam beam = Instantiate(laserPrefab, transform);
+            MonoBehaviour instance = Instantiate(laserPrefab, transform);
+            ILaserBeam beam = instance.GetComponent<ILaserBeam>();
             beam.SetLength(laserLength);
 
             float offset = (i - (lineCount - 1) / 2f) * spacing;
-            beam.transform.localPosition = Vector3.up * offset;
-            beam.transform.localRotation = Quaternion.identity;
+            instance.transform.localPosition = axis * offset;
+            instance.transform.localRotation = Quaternion.identity;
             beam.SetOn(IsOn);
 
             beams.Add(beam);
 
-            if (beam.TryGetComponent(out LaserSensor sensor))
+            if (instance.TryGetComponent(out LaserSensor sensor))
             {
                 sensor.ActivationChanged += OnSensorChanged;
                 sensors.Add(sensor);

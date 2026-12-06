@@ -5,7 +5,6 @@ using UnityEngine;
 /// Desenha o laser (um LineRenderer por troço visível). Só apresentação: escuta o LaserBeam
 /// e não faz nenhuma conta nem deteção.
 /// </summary>
-[RequireComponent(typeof(LaserBeam))]
 public class LaserBeamRenderer : MonoBehaviour
 {
     [SerializeField] private float laserWidth = 0.04f;
@@ -13,19 +12,26 @@ public class LaserBeamRenderer : MonoBehaviour
     [SerializeField] private Color laserColor = Color.red;
 
     private readonly List<LineRenderer> lines = new List<LineRenderer>();
-    private LaserBeam beam;
+    private ILaserBeam beam;
 
-    private void Awake() => beam = GetComponent<LaserBeam>();
+    private void Awake()
+    {
+        beam = GetComponent<ILaserBeam>();
+        if (beam == null) Debug.LogError($"{name}: precisa de um componente que implemente ILaserBeam (LaserBeam ou RayLaserBeam).", this);
+    }
 
-    private void OnEnable() => beam.SegmentsChanged += OnSegmentsChanged;
+    private void OnEnable()
+    {
+        if (beam != null) beam.SegmentsChanged += OnSegmentsChanged;
+    }
 
     private void OnDisable()
     {
-        beam.SegmentsChanged -= OnSegmentsChanged;
+        if (beam != null) beam.SegmentsChanged -= OnSegmentsChanged;
         foreach (LineRenderer line in lines) line.enabled = false;
     }
 
-    private void OnSegmentsChanged(LaserBeam source, IReadOnlyList<LaserSegment> segments)
+    private void OnSegmentsChanged(ILaserBeam source, IReadOnlyList<LaserSegment> segments)
     {
         Vector3 start = source.StartPoint;
         Vector3 direction = source.Direction;

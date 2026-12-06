@@ -10,7 +10,7 @@ using UnityEngine;
 /// A regra de cortar o feixe nos obstáculos está em LaserSegmenter (lógica pura, testada).
 /// O feixe vai do centro para os dois lados ao longo do eixo X (transform.right).
 /// </summary>
-public class LaserBeam : MonoBehaviour, IActivatable
+public class LaserBeam : MonoBehaviour, ILaserBeam
 {
     [Header("Geometria")]
     [SerializeField] private float length = 10f;
@@ -33,7 +33,7 @@ public class LaserBeam : MonoBehaviour, IActivatable
     public Vector3 EndPoint => StartPoint + Direction * length;
 
     // Os troços visíveis mudaram (lista vazia = feixe desligado). A lista é reutilizada: não a guardes.
-    public event Action<LaserBeam, IReadOnlyList<LaserSegment>> SegmentsChanged;
+    public event Action<ILaserBeam, IReadOnlyList<LaserSegment>> SegmentsChanged;
 
     private void Awake() => IsOn = startOn;
 
