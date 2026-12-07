@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class Lever : MonoBehaviour, IInteractable, IActivationSource, IResetlable
+public class Lever : MonoBehaviour, IInteractable, IActivationSource, IResetlable, IDeactivatable
 {
     [SerializeField] private string promptOff = "E - Ligar alavanca"; // prompt para ligar/ativar
     [SerializeField] private string promptOn = "E - Desligar alavanca"; // prompt para desligar/desativar
@@ -30,6 +30,9 @@ public class Lever : MonoBehaviour, IInteractable, IActivationSource, IResetlabl
 
     public void ResetState() => SetActive(startActive);
 
+    // Desliga a alavanca à força (ex.: o tempo da alavanca temporizada acabou), mesmo com canToggleOff = false
+    public void Deactivate() => SetActive(false);
+
     private void SetActive(bool value)
     {
         if (value == IsActive) return;
@@ -40,7 +43,7 @@ public class Lever : MonoBehaviour, IInteractable, IActivationSource, IResetlabl
 
     private void UpdateVisual()
     {
-        if(handleAnimator != null) 
+        if (handleAnimator != null)
         {
             handleAnimator.SetBool("Activated", IsActive);
         }
