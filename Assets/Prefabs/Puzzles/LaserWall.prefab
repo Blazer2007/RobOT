@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3687428345328601503}
   - component: {fileID: 254694442114543459}
   - component: {fileID: 5345930743378687369}
+  - component: {fileID: 5306727533387917516}
   m_Layer: 0
   m_Name: LaserWall
   m_TagString: Untagged
@@ -59,9 +60,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0623894b266e08e4aba9662e2065661b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaserWall
-  laserPrefab: {fileID: 2214148256178492394, guid: 03761c2155b59ea4b8092f10feaa17ee, type: 3}
+  laserPrefab: {fileID: 677850392377464140, guid: 6218ba16298aed544882a5cb318f50e0, type: 3}
   lineCount: 5
   spacing: 0.5
   spreadAxis: {x: 0, y: 1, z: 0}
   laserLength: 10
   startOn: 1
+  lethal: 0
+--- !u!114 &5306727533387917516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4408082958319791276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8273f487fdc78634bb2f677b92569350, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ActivationTrigger
+  source: {fileID: 5345930743378687369}
+  onActivated:
+  - {fileID: 0}
+  onDeactivated: []

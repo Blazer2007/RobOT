@@ -14,6 +14,7 @@ public class RespawnAction : MonoBehaviour, IAction
 
     public void Execute(GameObject instigator)
     {
+        Debug.Log($"{name}: RespawnAction.Execute({instigator?.name ?? "null"})", this);
         if (checkpoints == null)
         {
             Debug.LogWarning($"{name}: sem CheckpointManager na cena.", this);
