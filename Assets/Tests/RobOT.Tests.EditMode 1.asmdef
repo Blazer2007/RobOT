@@ -5,6 +5,7 @@
         "RobOT.Modules",
         "RobOT.Mass",
         "RobOT.Rules",
+        "RobOT.Timers",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
