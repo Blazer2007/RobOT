@@ -30,7 +30,7 @@ public class Lever : MonoBehaviour, IInteractable, IActivationSource, IResetlabl
 
     public void ResetState() => SetActive(startActive);
 
-    // Desliga a alavanca à força (ex.: o tempo da alavanca temporizada acabou), mesmo com canToggleOff = false
+    // Desliga a alavanca à força, mesmo com canToggleOff = false
     public void Deactivate() => SetActive(false);
 
     private void SetActive(bool value)

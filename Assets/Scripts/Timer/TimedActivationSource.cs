@@ -9,7 +9,7 @@ public enum TimedMode
 
 /// <summary>
 /// Envolve uma fonte de ativação (placa, alavanca...) e acrescenta-lhe um tempo, sem mexer nela.
-/// As portas e requisitos apontam para ESTE componente em vez de apontarem para a placa/alavanca.
+/// As portas e requisitos apontam para este componente em vez de apontarem para a placa/alavanca.
 /// - WhenDeactivated (placa): fica ativo enquanto a placa está pisada e mais "duration" segundos
 ///   depois de sair. Voltar a pisar antes do fim cancela a contagem.
 /// - WhenActivated (alavanca): fica ativo "duration" segundos depois de a alavanca ser ligada;
@@ -38,11 +38,11 @@ public class TimedActivationSource : MonoBehaviour, IActivationSource, IInstigat
 
     private void Awake()
     {
-        activationSource = InterfaceResolver.ResolveOne<IActivationSource>(source);
+        activationSource = InterfaceResolver.ResolveOne<IActivationSource>(source); 
         if (activationSource == null)
             Debug.LogError($"{name}: a fonte está vazia ou não implementa IActivationSource.", this);
 
-        deactivatable = InterfaceResolver.ResolveOne<IDeactivatable>(source);
+        deactivatable = InterfaceResolver.ResolveOne<IDeactivatable>(source); 
         if (mode == TimedMode.WhenActivated && deactivatable == null)
             Debug.LogError($"{name}: no modo WhenActivated a fonte tem de implementar IDeactivatable.", this);
 
@@ -56,7 +56,7 @@ public class TimedActivationSource : MonoBehaviour, IActivationSource, IInstigat
         if (activationSource != null) activationSource.ActivationChanged += OnSourceChanged;
         Sync();
     }
-
+    
     private void OnDisable()
     {
         Timer.Completed -= OnTimerCompleted;
@@ -75,7 +75,7 @@ public class TimedActivationSource : MonoBehaviour, IActivationSource, IInstigat
     private void Sync()
     {
         Timer.Reset();
-        bool sourceActive = activationSource != null && activationSource.IsActive;
+        bool sourceActive = activationSource != null && activationSource.IsActive; 
 
         if (mode == TimedMode.WhenActivated && sourceActive) Timer.Start();
         Apply(sourceActive);
@@ -116,7 +116,7 @@ public class TimedActivationSource : MonoBehaviour, IActivationSource, IInstigat
         // Primeiro assumimos "inativo", depois desligamos a fonte: o evento que ela devolve já não muda nada
         if (mode == TimedMode.WhenActivated) deactivatable?.Deactivate();
     }
-
+    
     private void Apply(bool active)
     {
         if (IsActive == active) return;
