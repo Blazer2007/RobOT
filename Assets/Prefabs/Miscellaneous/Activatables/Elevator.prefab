@@ -354,8 +354,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1864193884566137350}
   - component: {fileID: 8889211922818258598}
-  - component: {fileID: 9087361921785170778}
   - component: {fileID: 6591306835117477326}
+  - component: {fileID: 9087361921785170778}
   m_Layer: 0
   m_Name: CharacterChecker
   m_TagString: Untagged
@@ -399,20 +399,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.1196146, y: 3.4599805, z: 1.1328583}
   m_Center: {x: 0.009914637, y: 1.7662702, z: -0.18849945}
---- !u!114 &9087361921785170778
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4605432218311672442}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 72b64439b2dba8347922edd96789e92f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CheckPlayerCount
-  totalCharacters: 2
-  areAllCharactersInside: 0
 --- !u!114 &6591306835117477326
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -429,6 +415,20 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   maxMass: 4.5
+--- !u!114 &9087361921785170778
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4605432218311672442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72b64439b2dba8347922edd96789e92f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CheckPlayerCount
+  totalCharacters: 2
+  areAllCharactersInside: 0
 --- !u!1 &5396384301005835856
 GameObject:
   m_ObjectHideFlags: 0
@@ -732,7 +732,7 @@ MonoBehaviour:
   moveOffset: {x: 0, y: -20, z: 0}
   speed: 3
   startDelay: 2
-  travelRequirementBehaviour: {fileID: 0}
+  travelRequirementBehaviour: {fileID: 6591306835117477326}
 --- !u!114 &1739685966124180937
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 7551218775778582827}
   - component: {fileID: 7177320099466189063}
   - component: {fileID: 2806541619107604708}
+  - component: {fileID: -5097437380675817278}
   m_Layer: 8
   m_Name: OT
   m_TagString: OT
@@ -275,6 +276,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterMass
   modules: {fileID: 7177320099466189063}
+--- !u!114 &-5097437380675817278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6597422080298658342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57bdd84c310161740ae16254a8ac6f65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrappleTarget
+  kind: 1
+  attachPoint: {fileID: 5820076518641332380}
 --- !u!1 &6684408581737555219
 GameObject:
   m_ObjectHideFlags: 0

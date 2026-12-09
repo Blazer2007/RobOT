@@ -1,8 +1,9 @@
 // PlayerMover.cs
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody), typeof(Collider))]
-public class PlayerMover : MonoBehaviour, IResetlable, IGroundedState
+public class PlayerMover : MonoBehaviour, IResetlable, IGroundedState, IMovementLock
 {
     [SerializeField] private MovementData data; // SO
     [SerializeField] private MonoBehaviour cameraViewSource;
@@ -17,6 +18,7 @@ public class PlayerMover : MonoBehaviour, IResetlable, IGroundedState
     private IMoveInput input;
     private ICameraView cameraView;
     private IControllable character; // opcional; sem ele a personagem conta sempre como controlada
+    private readonly HashSet<object> movementLocks = new HashSet<object>(); // quem assumiu o movimento (ex.: o gancho)
 
     public bool IsGrounded { get; private set; }
 
@@ -39,6 +41,14 @@ public class PlayerMover : MonoBehaviour, IResetlable, IGroundedState
     private void FixedUpdate()
     {
         CheckGround();
+
+        // Outro sistema (gancho) controla o movimento: sem andar, saltar, gravidade extra nem rodar
+        if (movementLocks.Count > 0)
+        {
+            input.ConsumeJump(); // descarta pedidos de salto para não saltar ao largar
+            return;
+        }
+
         Vector3 wishDir = GetWishDirection();
         ApplyHorizontalMovement(wishDir);
         TryJump();
@@ -126,8 +136,13 @@ public class PlayerMover : MonoBehaviour, IResetlable, IGroundedState
 
         body.MoveRotation(Quaternion.RotateTowards(body.rotation, target, data.TurnSpeed * Time.fixedDeltaTime));
     }
+    public void Lock(object owner) => movementLocks.Add(owner);
+    public void Unlock(object owner) => movementLocks.Remove(owner);
+
     public void ResetState()
     {
+        movementLocks.Clear();
+        if (body != null) body.useGravity = true; // o gancho desliga a gravidade enquanto puxa
         inheritedVelocity = Vector3.zero;
         lastGroundCollider = null;
         currentSurface = null;
