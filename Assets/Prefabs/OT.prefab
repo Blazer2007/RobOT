@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 7551218775778582827}
   - component: {fileID: 7177320099466189063}
   - component: {fileID: 2806541619107604708}
+  - component: {fileID: 1600923555277185722}
   m_Layer: 8
   m_Name: OT
   m_TagString: OT
@@ -119,6 +120,8 @@ MonoBehaviour:
   sourceBehaviour: {fileID: 0}
   enableOnPowerUp: []
   startPowered: 0
+  poweredOnSound: {fileID: 8300000, guid: 97caa5d38053e0e45ab055e555231b97, type: 3}
+  poweredOffSound: {fileID: 8300000, guid: 78e3400a39018c544838a2ac69021433, type: 3}
 --- !u!135 &567537734053438591
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -275,6 +278,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterMass
   modules: {fileID: 7177320099466189063}
+--- !u!114 &1600923555277185722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6597422080298658342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 376eb0c19a44f484ab4007c4066bd240, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FootstepAudio
+  loopClip: {fileID: 8300000, guid: 9124aa54bf8baf3469c6ab117b041483, type: 3}
+  volume: 0.6
+  minSpeed: 0.6
+  normalSpeed: 4
+  fadeSpeed: 6
 --- !u!1 &6684408581737555219
 GameObject:
   m_ObjectHideFlags: 0

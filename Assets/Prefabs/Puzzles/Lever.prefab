@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7001885413151338291}
   - component: {fileID: 3585145354706700450}
   - component: {fileID: 4320420070190018835}
+  - component: {fileID: 7951945235003441249}
   m_Layer: 0
   m_Name: Lever
   m_TagString: Untagged
@@ -113,6 +114,9 @@ MonoBehaviour:
   promptOn: E - Desligar alavanca
   canToggleOff: 1
   startActive: 0
+  requirementSources: []
+  requirementMode: 0
+  blockedPrompt: "Est\xE1 escuro demais"
 --- !u!114 &3585145354706700450
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -137,6 +141,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64380c54e02f1fb48b9f59a829ed9605, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleResetTarget
+--- !u!114 &7951945235003441249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3109384934355508881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5774280aa5457b944a545fd5fc9e6bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ActivationSound
+  sourceBehaviour: {fileID: 0}
+  onSound: {fileID: 8300000, guid: 9cf607fc039b52d4fb7d44c809403cb6, type: 3}
+  offSound: {fileID: 0}
+  volume: 0.8
 --- !u!1 &3200875445641351588
 GameObject:
   m_ObjectHideFlags: 0

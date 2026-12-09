@@ -48,11 +48,14 @@ MonoBehaviour:
   beam: {fileID: 8956864874854690279}
   model: {fileID: 0}
   placeholderMaterial: {fileID: 2100000, guid: fd12cc9da72b43c4fb38a0a920232e46, type: 2}
+  handSocketName: HandSocket
+  handOffset: {x: 0.3, y: 0.5, z: 0.3}
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
   maxAimDistance: 50
-  toggleSound: {fileID: 0}
+  turnSpeed: 10
+  toggleSound: {fileID: 8300000, guid: 5da8e1cb3395c384e85a5e22ffd7ae1b, type: 3}
 --- !u!1 &8120815078315914104
 GameObject:
   m_ObjectHideFlags: 0

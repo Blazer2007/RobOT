@@ -73,7 +73,7 @@ public class Flashlight : MonoBehaviour, IRobotAbility, ILightEmitter
         nextUseTime = Time.time + data.Cooldown;
         SetOn(!isOn);
 
-        if (toggleSound != null) AudioSource.PlayClipAtPoint(toggleSound, beam.transform.position);
+        SfxPlayer.PlayAt(toggleSound, beam.transform.position, 0.8f); // sem eco (é do Rob)
     }
 
     // Não desliga ao largar o clique (nem ao trocar de personagem): é um interruptor

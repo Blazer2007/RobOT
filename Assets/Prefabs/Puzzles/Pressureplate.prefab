@@ -335,6 +335,8 @@ GameObject:
   - component: {fileID: 7758851093334456579}
   - component: {fileID: 3359037004842671658}
   - component: {fileID: 4085585341488494588}
+  - component: {fileID: 5911807891002794109}
+  - component: {fileID: 5006927219526216363}
   m_Layer: 0
   m_Name: Pressureplate
   m_TagString: Untagged
@@ -466,6 +468,34 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &5911807891002794109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5682541247109217425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20185215d5fe11748963f40171a01d2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MassSensor
+--- !u!114 &5006927219526216363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5682541247109217425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5774280aa5457b944a545fd5fc9e6bdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ActivationSound
+  sourceBehaviour: {fileID: 0}
+  onSound: {fileID: 8300000, guid: 4d211dafabbe6414c8dd8d7dd782405b, type: 3}
+  offSound: {fileID: 0}
+  volume: 0.8
 --- !u!1 &6471434212095472259
 GameObject:
   m_ObjectHideFlags: 0
