@@ -13,6 +13,8 @@ public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback
     [SerializeField] private float rayLength = 50f;                    // tem de cobrir câmara -> alvo
     [SerializeField][Min(0.1f)] private float stopDistance = 1.5f;     // distância a que se considera "chegou"
     [SerializeField][Min(0.5f)] private float maxPullTime = 5f;        // se não chegar a tempo, larga
+    [SerializeField] private bool keepMomentum = true;                 // ao largar, a personagem mantém a velocidade
+    [SerializeField][Min(0.1f)] private float maxMomentumTime = 2f;    // tempo máximo a manter essa velocidade
 
     private readonly RaycastHit[] hits = new RaycastHit[16];
     private readonly RigidbodyPuller puller = new RigidbodyPuller();
@@ -65,7 +67,7 @@ public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback
     {
         if (target == null) return;
 
-        puller.End();
+        puller.End(keepMomentum, maxMomentumTime);
         target = null;
         userBody = null;
         arrived = false;

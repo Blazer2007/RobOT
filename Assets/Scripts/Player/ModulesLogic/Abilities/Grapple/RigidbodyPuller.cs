@@ -11,6 +11,7 @@ public sealed class RigidbodyPuller
     private Rigidbody body;
     private bool originalUseGravity;
     private IMovementLock movementLock;
+    private IMomentumCarrier momentumCarrier;
 
     public bool IsActive => body != null;
 
@@ -24,6 +25,7 @@ public sealed class RigidbodyPuller
 
         movementLock = body.GetComponent<IMovementLock>();
         movementLock?.Lock(this);
+        momentumCarrier = body.GetComponent<IMomentumCarrier>();
     }
 
     // Devolve true quando já está a stopDistance (ou menos) do destino.
@@ -47,15 +49,23 @@ public sealed class RigidbodyPuller
         return false;
     }
 
-    public void End()
+    // keepMomentum: a personagem mantém a velocidade com que vinha (durante maxCarryTime, a perder-se aos poucos).
+    // Quem não sabe guardar velocidade (caixas) larga-se sempre parado e cai.
+    public void End(bool keepMomentum = false, float maxCarryTime = 0f)
     {
         if (body == null) return;
 
         body.useGravity = originalUseGravity;
-        body.linearVelocity = Vector3.zero;   // larga-se parado e cai
+        Vector3 velocity = body.linearVelocity;
         movementLock?.Unlock(this);
+
+        if (keepMomentum && momentumCarrier != null)
+            momentumCarrier.CarryMomentum(new Vector3(velocity.x, 0f, velocity.z).magnitude, maxCarryTime);
+        else
+            body.linearVelocity = Vector3.zero;
 
         body = null;
         movementLock = null;
+        momentumCarrier = null;
     }
 }
