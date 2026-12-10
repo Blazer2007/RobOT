@@ -1,8 +1,9 @@
 // PlayerMover.cs
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody), typeof(Collider))]
-public class PlayerMover : MonoBehaviour, IResetlable, IGroundedState
+public class PlayerMover : MonoBehaviour, IResetlable, IGroundedState, IMovementLock, IMomentumCarrier
 {
     [SerializeField] private MovementData data; // SO
     [SerializeField] private MonoBehaviour cameraViewSource;
@@ -17,6 +18,11 @@ public class PlayerMover : MonoBehaviour, IResetlable, IGroundedState
     private IMoveInput input;
     private ICameraView cameraView;
     private IControllable character; // opcional; sem ele a personagem conta sempre como controlada
+    private readonly HashSet<object> movementLocks = new HashSet<object>(); // quem assumiu o movimento (ex.: o gancho)
+    [SerializeField] private float carriedSpeedDecay = 4f; // m/s por segundo que a velocidade herdada do gancho perde
+    private float carriedSpeed;      // limite de velocidade horizontal herdada (0 = sem velocidade herdada)
+    private float carryTimeLeft;
+    private bool carryLeftGround;
 
     public bool IsGrounded { get; private set; }
 
@@ -39,6 +45,15 @@ public class PlayerMover : MonoBehaviour, IResetlable, IGroundedState
     private void FixedUpdate()
     {
         CheckGround();
+
+        // Outro sistema (gancho) controla o movimento: sem andar, saltar, gravidade extra nem rodar
+        if (movementLocks.Count > 0)
+        {
+            input.ConsumeJump(); // descarta pedidos de salto para não saltar ao largar
+            return;
+        }
+
+        UpdateCarry();
         Vector3 wishDir = GetWishDirection();
         ApplyHorizontalMovement(wishDir);
         TryJump();
@@ -91,7 +106,16 @@ public class PlayerMover : MonoBehaviour, IResetlable, IGroundedState
         if (!IsGrounded) rate *= data.AirControl;
 
         //if (!IsControlled) return;
-        horizontal = Vector3.MoveTowards(horizontal, target, rate * Time.fixedDeltaTime);
+        if (carriedSpeed > 0f)
+        {
+            // Velocidade herdada do gancho: o jogador só a pode guiar (acelerar), nunca é travada de repente
+            horizontal += wishDir * (data.Acceleration * (IsGrounded ? 1f : data.AirControl) * Time.fixedDeltaTime);
+            horizontal = Vector3.ClampMagnitude(horizontal, carriedSpeed);
+        }
+        else
+        {
+            horizontal = Vector3.MoveTowards(horizontal, target, rate * Time.fixedDeltaTime);
+        }
 
         // plataforma a descer: acompanha-a em vez de "flutuar"
         float y = velocity.y;
@@ -126,8 +150,36 @@ public class PlayerMover : MonoBehaviour, IResetlable, IGroundedState
 
         body.MoveRotation(Quaternion.RotateTowards(body.rotation, target, data.TurnSpeed * Time.fixedDeltaTime));
     }
+    // Chamado ao largar o gancho: a velocidade horizontal que trazias perde-se aos poucos
+    public void CarryMomentum(float horizontalSpeed, float maxDuration)
+    {
+        if (data == null || horizontalSpeed <= data.MoveSpeed) return; // nada de extra para manter
+
+        carriedSpeed = horizontalSpeed;
+        carryTimeLeft = maxDuration;
+        carryLeftGround = false;
+    }
+
+    private void UpdateCarry()
+    {
+        if (carriedSpeed <= 0f) return;
+
+        carryTimeLeft -= Time.fixedDeltaTime;
+        if (!IsGrounded) carryLeftGround = true;
+        carriedSpeed = Mathf.MoveTowards(carriedSpeed, 0f, carriedSpeedDecay * Time.fixedDeltaTime);
+
+        bool landed = IsGrounded && carryLeftGround;
+        if (landed || carryTimeLeft <= 0f || carriedSpeed <= data.MoveSpeed) carriedSpeed = 0f;
+    }
+
+    public void Lock(object owner) => movementLocks.Add(owner);
+    public void Unlock(object owner) => movementLocks.Remove(owner);
+
     public void ResetState()
     {
+        movementLocks.Clear();
+        carriedSpeed = 0f;
+        if (body != null) body.useGravity = true; // o gancho desliga a gravidade enquanto puxa
         inheritedVelocity = Vector3.zero;
         lastGroundCollider = null;
         currentSurface = null;

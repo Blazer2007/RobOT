@@ -7,12 +7,13 @@ using UnityEngine;
 /// agarrado), movido por velocidade para respeitar as colisões. Ao largar o clique, cai.
 /// Configuração em ModuleData: Range (alcance), Force (reatividade), Cooldown, MaxMass.
 /// </summary>
- 
+
 public class MagneticArm : MonoBehaviour, IRobotAbility, ITargetFeedback
 {
     [SerializeField] private LayerMask aimLayers = ~0;
     [SerializeField] private float rayLength = 50f; // tem de cobrir a distância câmara -> alvo
     [SerializeField] private float maxSpeed = 20f;  // velocidade máxima do objeto agarrado
+    [SerializeField] private float releaseMaxSpeed = 8f; // velocidade máxima com que se larga o objeto (mantém o embalo)
 
     private readonly RaycastHit[] hits = new RaycastHit[16];
     private readonly List<Collider> userColliders = new List<Collider>();
@@ -20,7 +21,7 @@ public class MagneticArm : MonoBehaviour, IRobotAbility, ITargetFeedback
     private ModuleData data;
     private AbilityContext context;
     private MaterialObject grabbed;
-    private GameObject interactedGameObject; 
+    private GameObject interactedGameObject;
     private Collider[] grabbedColliders;
     private bool originalUseGravity;
     private float holdDistance;
@@ -69,7 +70,7 @@ public class MagneticArm : MonoBehaviour, IRobotAbility, ITargetFeedback
 
         Rigidbody body = grabbed.Body;
         body.useGravity = originalUseGravity;
-        body.linearVelocity = Vector3.zero;   // cai diretamente
+        body.linearVelocity = Vector3.ClampMagnitude(body.linearVelocity, releaseMaxSpeed); // mantém o embalo
         body.angularVelocity = Vector3.zero;
 
         grabbed.SetGrabbed(false);
