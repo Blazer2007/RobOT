@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using static Readme;
 
 /// <summary>
 /// Objeto físico feito de um ObjectMaterial (caixa de cartão, madeira, ferro...).
@@ -7,7 +8,9 @@ using UnityEngine;
 ///   escala da caixa no editor muda a massa (o volume cresce com o cubo da escala).
 /// - O braço magnético só agarra se o material for magnético (IsMagnetic) e leve o suficiente.
 /// - Se o material não for empurrável (PushableByPlayer = false), o objeto fica com X/Z e a
-///   rotação congelados quando não está agarrado: só cai na vertical e o jogador não o move.
+///   rotação congelados quando está parado e não agarrado: o jogador não o move.
+///   Ao ser largado fica livre (mantém o embalo e pode rodar ao cair) e só volta a congelar
+///   depois de estar parado durante settleTime segundos.
 /// - Substitui o ResettableTransform nas caixas: se estiver agarrada, solta-a primeiro.
 /// </summary>
 // Nota: a massa é recalculada no Awake (ao entrar em Play); em edit mode o Inspector
@@ -23,6 +26,11 @@ public class MaterialObject : MonoBehaviour, IResetlable
     private Vector3 initialPosition;
     private Quaternion initialRotation;
     private RigidbodyConstraints originalConstraints;
+
+    [SerializeField] private float settleSpeed = 0.15f; // abaixo desta velocidade (m/s) considera-se parado
+    [SerializeField] private float settleTime = 0.25f;  // tempo parado antes de voltar a congelar
+    private bool isSettling;
+    private float restTimer;
 
     public Rigidbody Body { get; private set; }
     public bool IsGrabbed { get; private set; }
@@ -56,11 +64,15 @@ public class MaterialObject : MonoBehaviour, IResetlable
     private void FixedUpdate()
     {
         if (transform.position.y < initialPosition.y + fallLimitY.y) ReturnToOrigin();
+        if (isSettling) UpdateSettling();
     }
 
     public void SetGrabbed(bool grabbed)
     {
         IsGrabbed = grabbed;
+        // Largado: um objeto não empurrável fica livre até assentar (ver UpdateSettling)
+        isSettling = !grabbed && material != null && !material.PushableByPlayer;
+        restTimer = 0f;
         ApplyConstraints();
         GrabbedChanged?.Invoke(grabbed);
     }
@@ -93,9 +105,24 @@ public class MaterialObject : MonoBehaviour, IResetlable
     {
         if (material == null || material.PushableByPlayer) return;
 
-        Body.constraints = IsGrabbed
+        Body.constraints = (IsGrabbed || isSettling)
             ? originalConstraints
             : RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
+    }
+
+    // Depois de largado, espera que o objeto fique parado para o voltar a congelar
+    private void UpdateSettling()
+    {
+        float limit = settleSpeed * settleSpeed;
+        bool still = Body.linearVelocity.sqrMagnitude < limit && Body.angularVelocity.sqrMagnitude < limit;
+
+        restTimer = still ? restTimer + Time.fixedDeltaTime : 0f;
+        if (restTimer < settleTime) return;
+
+        isSettling = false;
+        ApplyConstraints();
+        Body.linearVelocity = Vector3.zero;
+        Body.angularVelocity = Vector3.zero;
     }
 
     // Volume (m³) de todos os colliders sólidos, com a escala aplicada.
