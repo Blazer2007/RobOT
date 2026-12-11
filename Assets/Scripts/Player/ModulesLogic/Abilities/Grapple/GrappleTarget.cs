@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public enum GrappleTargetKind
@@ -19,6 +20,7 @@ public class GrappleTarget : MonoBehaviour, IGrappleTarget
 
     private Rigidbody body;
     private MaterialObject box; // se for uma caixa, não se agarra com o gancho enquanto o braço a segura
+    private bool pulling;
 
     public Rigidbody Body => kind == GrappleTargetKind.Body ? body : null;
 
@@ -29,6 +31,34 @@ public class GrappleTarget : MonoBehaviour, IGrappleTarget
     public Vector3 AttachPoint => attachPoint != null ? attachPoint.position : transform.position;
 
     public bool CanBeGrappled => box == null || !box.IsGrabbed;
+
+    public event Action PullInterrupted;
+
+    // Uma caixa puxada passa a contar como "agarrada": liberta as restrições de movimento, não pesa
+    // nas placas, o braço não a apanha ao mesmo tempo e o reset da sala consegue largá-la.
+    public void BeginPull()
+    {
+        if (pulling) return;
+        pulling = true;
+
+        if (box == null) return;
+        box.SetGrabbed(true);
+        box.ForcedRelease += OnForcedRelease;
+    }
+
+    public void EndPull()
+    {
+        if (!pulling) return;
+        pulling = false;
+
+        if (box == null) return;
+        box.ForcedRelease -= OnForcedRelease;
+        box.SetGrabbed(false);
+    }
+
+    private void OnForcedRelease() => PullInterrupted?.Invoke();
+
+    private void OnDisable() => EndPull();
 
     private void Awake()
     {
