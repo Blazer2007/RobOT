@@ -31,8 +31,10 @@ public class FollowInput : MonoBehaviour, IMoveInput
 
     private void Awake()
     {
+        // Sem fonte = já pode seguir (ex.: o O.T começa ligado neste nível)
         source = sourceBehaviour as IActivationSource;
-        if (source == null)
+        if (source == null) canFollow = true;
+        if (sourceBehaviour != null && source == null)
             Debug.LogError($"{name}: a fonte atribuída não implementa IActivationSource.", this);
 
         path = new NavMeshPath();
@@ -41,6 +43,9 @@ public class FollowInput : MonoBehaviour, IMoveInput
     private void OnEnable()
     {
         if (source != null) source.ActivationChanged += AllowMovingState;
+        // Se a fonte já ligou enquanto este componente estava desligado (ex.: o RobotPowerUp liga-o no meio
+        // do próprio aviso do Terminal, ou ao pôr a bateria), apanha esse estado agora
+        if (source != null && source.IsActive) AllowMovingState(true);
     }
     private void OnDisable()
     {

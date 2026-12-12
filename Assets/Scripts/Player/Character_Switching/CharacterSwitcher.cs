@@ -32,6 +32,8 @@ public class CharacterSwitcher : MonoBehaviour
     private void Update()
     {
         if (Input.GetKeyDown(switchKey)) SwitchToNext();
+        // A personagem controlada deixou de estar disponível (ex.: o O.T ficou sem bateria): passa para outra
+        else if (Current != null && !IsAvailable(Current)) SwitchToNext();
     }
 
     public void SwitchToNext()

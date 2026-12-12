@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 4181713324924305690}
   - component: {fileID: 795120424055305286}
   - component: {fileID: 7239687525543542198}
+  - component: {fileID: 7916484806222870907}
   m_Layer: 0
   m_Name: Door
   m_TagString: Untagged
@@ -186,6 +187,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64380c54e02f1fb48b9f59a829ed9605, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleResetTarget
+--- !u!114 &7916484806222870907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 604261745895563074}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a65667d2ccf47147b7ebdcda4a0b35d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorSound
+  openSound: {fileID: 8300000, guid: 2dc0767f1613e364f9364a94f086686a, type: 3}
+  closeSound: {fileID: 0}
+  volume: 0.8
 --- !u!1 &6356004704315046896
 GameObject:
   m_ObjectHideFlags: 0

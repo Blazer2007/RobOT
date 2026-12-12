@@ -19,6 +19,7 @@ public class ModulePickup : MonoBehaviour, IInteractable, IModuleInfo, IResetlab
 
     public ModuleData Data => data;
     public bool IsHeld { get; private set; }
+    public event System.Action PickedUp; // alguém o apanhou (ex.: a lanterna dispara o apagão)
 
     // IModuleInfo (delegado nos dados)
     public string ModuleName => data.ModuleName;
@@ -63,6 +64,7 @@ public class ModulePickup : MonoBehaviour, IInteractable, IModuleInfo, IResetlab
         IsHeld = true;
         StopMoving();
         gameObject.SetActive(false);
+        PickedUp?.Invoke();
     }
 
     public void DropAt(Vector3 position, Quaternion rotation)

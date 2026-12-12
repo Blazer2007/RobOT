@@ -50,8 +50,8 @@ public sealed class RigidbodyPuller
     }
 
     // keepMomentum: a personagem mantém a velocidade com que vinha (durante maxCarryTime, a perder-se aos poucos).
-    // Quem não sabe guardar velocidade (caixas) larga-se sempre parado e cai.
-    public void End(bool keepMomentum = false, float maxCarryTime = 0f)
+    // Caixas (sem IMomentumCarrier): mantêm o embalo, limitado a maxReleaseSpeed, e caem a rodar livremente.
+    public void End(bool keepMomentum = false, float maxCarryTime = 0f, float maxReleaseSpeed = 0f)
     {
         if (body == null) return;
 
@@ -61,6 +61,8 @@ public sealed class RigidbodyPuller
 
         if (keepMomentum && momentumCarrier != null)
             momentumCarrier.CarryMomentum(new Vector3(velocity.x, 0f, velocity.z).magnitude, maxCarryTime);
+        else if (keepMomentum && maxReleaseSpeed > 0f)
+            body.linearVelocity = Vector3.ClampMagnitude(velocity, maxReleaseSpeed);
         else
             body.linearVelocity = Vector3.zero;
 

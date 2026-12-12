@@ -15,6 +15,7 @@ public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback
     [SerializeField][Min(0.5f)] private float maxPullTime = 5f;        // se não chegar a tempo, larga
     [SerializeField] private bool keepMomentum = true;                 // ao largar, a personagem mantém a velocidade
     [SerializeField][Min(0.1f)] private float maxMomentumTime = 2f;    // tempo máximo a manter essa velocidade
+    [SerializeField][Min(0f)] private float boxReleaseMaxSpeed = 8f;   // velocidade máxima com que se larga uma caixa
 
     private readonly RaycastHit[] hits = new RaycastHit[16];
     private readonly RigidbodyPuller puller = new RigidbodyPuller();
@@ -61,13 +62,27 @@ public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback
         arrived = false;
         pullStartTime = Time.time;
         puller.Begin(moved);
+
+        if (outcome == GrappleOutcome.PullTarget)
+        {
+            target.BeginPull();
+            target.PullInterrupted += Release;
+        }
     }
 
     public void Release()
     {
         if (target == null) return;
 
-        puller.End(keepMomentum, maxMomentumTime);
+        // Se o alvo já foi destruído, não há nada a avisar
+        bool targetAlive = !(target is Object destroyed && destroyed == null);
+        if (outcome == GrappleOutcome.PullTarget && targetAlive)
+        {
+            target.PullInterrupted -= Release;
+            target.EndPull();
+        }
+
+        puller.End(keepMomentum, maxMomentumTime, boxReleaseMaxSpeed);
         target = null;
         userBody = null;
         arrived = false;
