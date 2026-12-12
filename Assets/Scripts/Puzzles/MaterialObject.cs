@@ -29,7 +29,11 @@ public class MaterialObject : MonoBehaviour, IResetlable
 
     [SerializeField] private float settleSpeed = 0.15f; // abaixo desta velocidade (m/s) considera-se parado
     [SerializeField] private float settleTime = 0.25f;  // tempo parado antes de voltar a congelar
+<<<<<<< HEAD
     private bool isSettling; // Se o objeto está largado e a esperar para voltar a congelar
+=======
+    private bool isSettling;
+>>>>>>> d74a3844bb303b835ce48573dacb6100224ad869
     private float restTimer;
 
     public Rigidbody Body { get; private set; }

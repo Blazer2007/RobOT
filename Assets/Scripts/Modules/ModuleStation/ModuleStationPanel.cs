@@ -1,0 +1,331 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using System.Linq;
+
+/// <summary>
+/// Painel único da estação: em cima o que a personagem leva (com "Guardar"), em baixo o que está no
+/// armazém (com "Levantar"). A interface é construída em código na primeira vez que abre, por isso
+/// não precisa de prefab nem de ligações no Inspector. Pausa o jogo enquanto está aberto.
+/// Fecha com E (na estação), Esc, o botão "Fechar" ou ao trocar de personagem.
+/// O painel só apresenta e encaminha: as regras estão no ModuleStorage e no ModuleInventory.
+/// </summary>
+public class ModuleStationPanel : MonoBehaviour
+{
+    private static readonly Color Backdrop = new Color(0f, 0f, 0f, 0.6f);
+    private static readonly Color PanelColor = new Color(0.10f, 0.12f, 0.15f, 0.97f);
+    private static readonly Color ButtonColor = new Color(0.20f, 0.45f, 0.65f, 1f);
+    private static readonly Color Muted = new Color(1f, 1f, 1f, 0.55f);
+
+    private ModuleStorage storage;
+    private ModuleInventory inventory;
+    private ModuleController controller;
+    private Vector3 outputPosition;
+    private Quaternion outputRotation;
+    private float previousTimeScale = 1f;
+
+    private GameObject canvasRoot;
+    private TMP_Text titleText;
+    private TMP_Text weightText;
+    private RectTransform carryingList;
+    private RectTransform storedList;
+
+    public bool IsOpen { get; private set; }
+
+    public static ModuleStationPanel GetOrCreate()
+    {
+        ModuleStationPanel existing = FindFirstObjectByType<ModuleStationPanel>(FindObjectsInactive.Include);
+        return existing != null ? existing : new GameObject("ModuleStationPanel").AddComponent<ModuleStationPanel>();
+    }
+
+    // ---------- Abrir / fechar ----------
+
+    public void Open(ModuleStorage moduleStorage, ModuleController user, Vector3 outputPos, Quaternion outputRot)
+    {
+        if (IsOpen) return;
+
+        EnsureBuilt();
+
+        storage = moduleStorage;
+        controller = user;
+        inventory = user.Inventory;
+        outputPosition = outputPos;
+        outputRotation = outputRot;
+
+        storage.ModuleStored += OnChanged;
+        storage.ModuleWithdrawn += OnChanged;
+        inventory.ModuleAcquired += OnChanged;
+        inventory.ModuleDropped += OnChanged;
+
+        IsOpen = true;
+        previousTimeScale = Time.timeScale;
+        Time.timeScale = 0f;
+        ModalUi.Open();
+
+        canvasRoot.SetActive(true);
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        Refresh();
+    }
+
+    public void Close()
+    {
+        if (!IsOpen) return;
+        IsOpen = false;
+
+        storage.ModuleStored -= OnChanged;
+        storage.ModuleWithdrawn -= OnChanged;
+        inventory.ModuleAcquired -= OnChanged;
+        inventory.ModuleDropped -= OnChanged;
+
+        storage = null;
+        inventory = null;
+        controller = null;
+
+        canvasRoot.SetActive(false);
+        Time.timeScale = previousTimeScale > 0f ? previousTimeScale : 1f;
+        ModalUi.Close();
+    }
+
+    private void OnDisable() => Close();
+
+    // LateUpdate: o menu de pausa já viu o Esc neste frame (e ignorou-o por haver um painel aberto)
+    private void LateUpdate()
+    {
+        if (!IsOpen) return;
+
+        // Trocaste de personagem (o ModuleController desliga-se) ou carregaste Esc
+        if (controller == null || !controller.isActiveAndEnabled || Input.GetKeyDown(KeyCode.Escape))
+        {
+            Close();
+            return;
+        }
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    private void OnChanged(IModuleInfo module) => Refresh();
+
+    // ---------- Ações ----------
+
+    private void Deposit(IModuleInfo module)
+    {
+        if (module == null) return;
+
+        // Se não couber, volta ao chão em vez de se perder
+        if (!storage.TryStore(module)) PlaceInWorld(module);
+    }
+
+    private void DepositMain(int index) => Deposit(inventory.DropMain(index));
+    private void DepositExtra() => Deposit(inventory.DropExtra());
+
+    private void Withdraw(IModuleInfo module)
+    {
+        if (module is not ModulePickup pickup || !storage.TryWithdraw(module)) return;
+
+        // Se os slots estiverem cheios há troca: o módulo antigo cai onde o novo estava, ou seja, na saída
+        pickup.transform.SetPositionAndRotation(outputPosition, outputRotation);
+
+        if (!controller.TryPickup(pickup)) storage.TryStore(module);
+    }
+
+    private void PlaceInWorld(IModuleInfo module)
+    {
+        if (module is ModulePickup pickup) pickup.DropAt(outputPosition, outputRotation);
+    }
+
+    // ---------- Apresentação ----------
+
+    private void Refresh()
+    {
+        if (!IsOpen) return;
+
+        titleText.text = $"Estação de módulos  -  {controller.name}";
+        weightText.text = $"Peso transportado: {inventory.TotalMass:0.##} kg";
+
+        ClearChildren(carryingList);
+        AddCarryRow("Principal 1", inventory.GetMain(0), () => DepositMain(0));
+        AddCarryRow("Principal 2", inventory.GetMain(1), () => DepositMain(1));
+        AddCarryRow("Extra", inventory.Extra, DepositExtra);
+
+        ClearChildren(storedList);
+        if (storage.Count == 0) AddInfoRow("O armazém está vazio.");
+        foreach (IModuleInfo module in storage.Modules)
+        {
+            IModuleInfo captured = module;
+            AddRow($"{module.ModuleName}  ({module.Mass:0.##} kg)", Color.white, "Levantar", () => Withdraw(captured), storedList);
+        }
+    }
+
+    private void AddCarryRow(string slotName, IModuleInfo module, UnityAction onDeposit)
+    {
+        if (module == null)
+        {
+            AddRow($"{slotName}:  (vazio)", Muted, null, null, carryingList);
+            return;
+        }
+
+        AddRow($"{slotName}:  {module.ModuleName}  ({module.Mass:0.##} kg)", Color.white, "Guardar", onDeposit, carryingList);
+    }
+
+    private void AddInfoRow(string text) => AddRow(text, Muted, null, null, storedList);
+
+    private void AddRow(string label, Color labelColor, string buttonText, UnityAction onClick, RectTransform parent)
+    {
+        GameObject row = new GameObject("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+        row.transform.SetParent(parent, false);
+        row.GetComponent<LayoutElement>().preferredHeight = 44f;
+
+        HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+        layout.spacing = 12f;
+        layout.childAlignment = TextAnchor.MiddleLeft;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = false;
+        layout.childForceExpandHeight = false;
+
+        TMP_Text text = CreateText(row.transform, label, 24f, FontStyles.Normal, labelColor, TextAlignmentOptions.MidlineLeft);
+        text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+
+        if (onClick != null) CreateButton(row.transform, buttonText, onClick, 170f);
+    }
+
+    private static void ClearChildren(RectTransform parent)
+    {
+        for (int i = parent.childCount - 1; i >= 0; i--)
+        {
+            GameObject child = parent.GetChild(i).gameObject;
+            child.SetActive(false); // sai do layout já; o Destroy só acontece no fim do frame
+            Destroy(child);
+        }
+    }
+
+    // ---------- Construção da interface (uma vez) ----------
+
+    private void EnsureBuilt()
+    {
+        if (canvasRoot != null) return;
+
+        EnsureEventSystem();
+
+        canvasRoot = new GameObject("StationCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasRoot.transform.SetParent(transform, false);
+
+        Canvas canvas = canvasRoot.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 100;
+
+        CanvasScaler scaler = canvasRoot.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        // Fundo escuro que também apanha os cliques
+        GameObject backdrop = new GameObject("Backdrop", typeof(RectTransform), typeof(Image));
+        backdrop.transform.SetParent(canvasRoot.transform, false);
+        backdrop.GetComponent<Image>().color = Backdrop;
+        Stretch(backdrop.GetComponent<RectTransform>());
+
+        GameObject panel = new GameObject("Panel", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+        panel.transform.SetParent(canvasRoot.transform, false);
+        panel.GetComponent<Image>().color = PanelColor;
+
+        RectTransform panelRect = panel.GetComponent<RectTransform>();
+        panelRect.anchorMin = panelRect.anchorMax = panelRect.pivot = new Vector2(0.5f, 0.5f);
+        panelRect.sizeDelta = new Vector2(820f, 0f);
+
+        VerticalLayoutGroup layout = panel.GetComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(32, 32, 28, 28);
+        layout.spacing = 12f;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+
+        panel.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        titleText = CreateText(panel.transform, "Estação de módulos", 36f, FontStyles.Bold, Color.white, TextAlignmentOptions.MidlineLeft);
+        weightText = CreateText(panel.transform, "", 22f, FontStyles.Normal, Muted, TextAlignmentOptions.MidlineLeft);
+
+        CreateText(panel.transform, "A levar", 26f, FontStyles.Bold, new Color(0.55f, 0.8f, 1f), TextAlignmentOptions.MidlineLeft);
+        carryingList = CreateList(panel.transform);
+
+        CreateText(panel.transform, "No armazém", 26f, FontStyles.Bold, new Color(0.55f, 0.8f, 1f), TextAlignmentOptions.MidlineLeft);
+        storedList = CreateList(panel.transform);
+
+        CreateText(panel.transform, "E ou Esc para fechar", 18f, FontStyles.Italic, Muted, TextAlignmentOptions.MidlineLeft);
+        CreateButton(panel.transform, "Fechar", Close, 200f);
+
+        canvasRoot.SetActive(false);
+    }
+
+    private static void EnsureEventSystem()
+    {
+        if (FindFirstObjectByType<EventSystem>() != null) return;
+
+        GameObject go = new GameObject("EventSystem", typeof(EventSystem));
+        UnityEngine.InputSystem.UI.InputSystemUIInputModule module = go.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+        module.AssignDefaultActions();
+    }
+
+    private static RectTransform CreateList(Transform parent)
+    {
+        GameObject list = new GameObject("List", typeof(RectTransform), typeof(VerticalLayoutGroup));
+        list.transform.SetParent(parent, false);
+
+        VerticalLayoutGroup layout = list.GetComponent<VerticalLayoutGroup>();
+        layout.spacing = 6f;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+
+        return list.GetComponent<RectTransform>();
+    }
+
+    private static TMP_Text CreateText(Transform parent, string text, float size, FontStyles style, Color color, TextAlignmentOptions alignment)
+    {
+        GameObject go = new GameObject("Text", typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+
+        TextMeshProUGUI label = go.AddComponent<TextMeshProUGUI>();
+        label.text = text;
+        label.fontSize = size;
+        label.fontStyle = style;
+        label.color = color;
+        label.alignment = alignment;
+        label.raycastTarget = false;
+        return label;
+    }
+
+    private static void CreateButton(Transform parent, string text, UnityAction onClick, float width)
+    {
+        GameObject go = new GameObject("Button", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+        go.transform.SetParent(parent, false);
+
+        Image image = go.GetComponent<Image>();
+        image.color = ButtonColor;
+
+        Button button = go.GetComponent<Button>();
+        button.targetGraphic = image;
+        button.onClick.AddListener(onClick);
+
+        LayoutElement size = go.GetComponent<LayoutElement>();
+        size.minWidth = size.preferredWidth = width;
+        size.minHeight = size.preferredHeight = 40f;
+
+        TMP_Text label = CreateText(go.transform, text, 22f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
+        Stretch(label.rectTransform);
+    }
+
+    private static void Stretch(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+    }
+}

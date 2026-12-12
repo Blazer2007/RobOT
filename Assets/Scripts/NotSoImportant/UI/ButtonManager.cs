@@ -7,13 +7,13 @@ public class ButtonManager : MonoBehaviour
     [SerializeField] private GameObject pausePanel;    
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetKeyDown(KeyCode.Escape) && !ModalUi.IsOpen) // com um painel modal aberto, o Esc fecha o painel
         {
            pausePanel.SetActive(pausePanel.activeSelf ? false : true);
            Time.timeScale = pausePanel.activeSelf ? 0f : 1f;
         }
 
-        if(pausePanel.activeSelf)
+        if(pausePanel.activeSelf || ModalUi.IsOpen)
         {
            Cursor.lockState = CursorLockMode.None;
            Cursor.visible = true;
