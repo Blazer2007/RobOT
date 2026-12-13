@@ -31,7 +31,6 @@ public class MaterialObject : MonoBehaviour, IResetlable
     [SerializeField] private float settleTime = 0.25f;  // tempo parado antes de voltar a congelar
 
     private bool isSettling; // Se o objeto está largado e a esperar para voltar a congelar
-
     private float restTimer;
 
     public Rigidbody Body { get; private set; }
