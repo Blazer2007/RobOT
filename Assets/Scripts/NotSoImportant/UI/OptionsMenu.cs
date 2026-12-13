@@ -24,6 +24,13 @@ public class OptionsMenu : MonoBehaviour
     [SerializeField] private Slider sensitivitySlider;
     [SerializeField] private InputActionAsset inputActions;
 
+    [Header("Objetos de troca de secção")]
+    [SerializeField] private GameObject audioSection;
+    [SerializeField] private GameObject imageSection;
+    [SerializeField] private GameObject controlsSection;
+
+    [SerializeField] private GameObject OptionsCanva;
+
     private ColorAdjustments colorAdjustments;
     private LiftGammaGain liftGammaGain;
     private List<Resolution> resolutions = new List<Resolution>();
@@ -49,6 +56,8 @@ public class OptionsMenu : MonoBehaviour
         gammaSlider.onValueChanged.AddListener(SetGamma);
         sensitivitySlider.onValueChanged.AddListener(SetSensitivity);
         resolutionDropdown.onValueChanged.AddListener(SetResolution);
+
+       
     }
 
     private void FillResolutions()
@@ -161,6 +170,29 @@ public class OptionsMenu : MonoBehaviour
     {
         inputActions.RemoveAllBindingOverrides();
         PlayerPrefs.DeleteKey("Bindings");
+    }
+
+    public void ChooseAudio() { 
+        audioSection.SetActive(true);
+        imageSection.SetActive(false);
+        controlsSection.SetActive(false);
+    }
+
+    public void ChooseImage() { 
+        audioSection.SetActive(false);
+        imageSection.SetActive(true);
+        controlsSection.SetActive(false);
+    }
+
+    public void ChooseControls() { 
+        audioSection.SetActive(false);
+        imageSection.SetActive(false);
+        controlsSection.SetActive(true);
+    }
+
+    public void CloseOptionsMenu()
+    {
+        OptionsCanva.SetActive(false);
     }
 
     private void OnDisable()
