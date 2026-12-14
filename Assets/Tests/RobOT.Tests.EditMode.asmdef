@@ -4,6 +4,7 @@
     "references": [
         "RobOT.Modules",
         "RobOT.Mass",
+        "RobOT.Energy",
         "RobOT.Rules",
         "RobOT.Timers",
         "UnityEngine.TestRunner",

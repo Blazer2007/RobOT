@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using System.Linq;
 
 /// <summary>
 /// Painel único da estação: em cima o que a personagem leva (com "Guardar"), em baixo o que está no
@@ -25,10 +24,14 @@ public class ModuleStationPanel : MonoBehaviour
     private Vector3 outputPosition;
     private Quaternion outputRotation;
     private float previousTimeScale = 1f;
+    private IEnergySupply supply;   // null = sem sistema de energia
+    private float energyCost;
+    private bool canPay = true;
 
     private GameObject canvasRoot;
     private TMP_Text titleText;
     private TMP_Text weightText;
+    private TMP_Text energyText;
     private RectTransform carryingList;
     private RectTransform storedList;
 
@@ -42,7 +45,7 @@ public class ModuleStationPanel : MonoBehaviour
 
     // ---------- Abrir / fechar ----------
 
-    public void Open(ModuleStorage moduleStorage, ModuleController user, Vector3 outputPos, Quaternion outputRot)
+    public void Open(ModuleStorage moduleStorage, ModuleController user, Vector3 outputPos, Quaternion outputRot, IEnergySupply energySupply, float operationCost)
     {
         if (IsOpen) return;
 
@@ -53,11 +56,14 @@ public class ModuleStationPanel : MonoBehaviour
         inventory = user.Inventory;
         outputPosition = outputPos;
         outputRotation = outputRot;
+        supply = energySupply;
+        energyCost = operationCost;
 
         storage.ModuleStored += OnChanged;
         storage.ModuleWithdrawn += OnChanged;
         inventory.ModuleAcquired += OnChanged;
         inventory.ModuleDropped += OnChanged;
+        if (supply != null) supply.Changed += OnEnergyChanged;
 
         IsOpen = true;
         previousTimeScale = Time.timeScale;
@@ -79,10 +85,12 @@ public class ModuleStationPanel : MonoBehaviour
         storage.ModuleWithdrawn -= OnChanged;
         inventory.ModuleAcquired -= OnChanged;
         inventory.ModuleDropped -= OnChanged;
+        if (supply != null) supply.Changed -= OnEnergyChanged;
 
         storage = null;
         inventory = null;
         controller = null;
+        supply = null;
 
         canvasRoot.SetActive(false);
         Time.timeScale = previousTimeScale > 0f ? previousTimeScale : 1f;
@@ -108,6 +116,7 @@ public class ModuleStationPanel : MonoBehaviour
     }
 
     private void OnChanged(IModuleInfo module) => Refresh();
+    private void OnEnergyChanged(float current, float max) => Refresh();
 
     // ---------- Ações ----------
 
@@ -119,12 +128,32 @@ public class ModuleStationPanel : MonoBehaviour
         if (!storage.TryStore(module)) PlaceInWorld(module);
     }
 
-    private void DepositMain(int index) => Deposit(inventory.DropMain(index));
-    private void DepositExtra() => Deposit(inventory.DropExtra());
+    private void DepositMain(int index)
+    {
+        if (inventory.GetMain(index) == null || !TryPay()) return;
+        Deposit(inventory.DropMain(index));
+    }
+
+    private void DepositExtra()
+    {
+        if (inventory.Extra == null || !TryPay()) return;
+        Deposit(inventory.DropExtra());
+    }
+
+    // Cada operação gasta energia. Sem sistema de energia, ou com custo 0, é grátis.
+    private bool TryPay()
+    {
+        if (supply == null || energyCost <= 0f) return true;
+        if (supply.TrySpend(energyCost)) return true;
+
+        supply.NotifyDenied();
+        return false;
+    }
 
     private void Withdraw(IModuleInfo module)
     {
-        if (module is not ModulePickup pickup || !storage.TryWithdraw(module)) return;
+        if (module is not ModulePickup pickup || !storage.Contains(module) || !TryPay()) return;
+        storage.TryWithdraw(module);
 
         // Se os slots estiverem cheios há troca: o módulo antigo cai onde o novo estava, ou seja, na saída
         pickup.transform.SetPositionAndRotation(outputPosition, outputRotation);
@@ -145,6 +174,12 @@ public class ModuleStationPanel : MonoBehaviour
 
         titleText.text = $"Estação de módulos  -  {controller.name}";
         weightText.text = $"Peso transportado: {inventory.TotalMass:0.##} kg";
+
+        canPay = supply == null || energyCost <= 0f || supply.CanAfford(energyCost);
+        energyText.text = supply == null ? ""
+            : canPay ? $"Energia: {supply.Current:0}/{supply.Max:0}  (cada operação gasta {energyCost:0.##})"
+                     : $"Sem energia: {supply.Current:0}/{supply.Max:0}  (cada operação gasta {energyCost:0.##})";
+        energyText.color = canPay ? Muted : new Color(1f, 0.45f, 0.4f);
 
         ClearChildren(carryingList);
         AddCarryRow("Principal 1", inventory.GetMain(0), () => DepositMain(0));
@@ -190,7 +225,7 @@ public class ModuleStationPanel : MonoBehaviour
         TMP_Text text = CreateText(row.transform, label, 24f, FontStyles.Normal, labelColor, TextAlignmentOptions.MidlineLeft);
         text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
 
-        if (onClick != null) CreateButton(row.transform, buttonText, onClick, 170f);
+        if (onClick != null) CreateButton(row.transform, buttonText, onClick, 170f).interactable = canPay;
     }
 
     private static void ClearChildren(RectTransform parent)
@@ -249,6 +284,7 @@ public class ModuleStationPanel : MonoBehaviour
 
         titleText = CreateText(panel.transform, "Estação de módulos", 36f, FontStyles.Bold, Color.white, TextAlignmentOptions.MidlineLeft);
         weightText = CreateText(panel.transform, "", 22f, FontStyles.Normal, Muted, TextAlignmentOptions.MidlineLeft);
+        energyText = CreateText(panel.transform, "", 22f, FontStyles.Normal, Muted, TextAlignmentOptions.MidlineLeft);
 
         CreateText(panel.transform, "A levar", 26f, FontStyles.Bold, new Color(0.55f, 0.8f, 1f), TextAlignmentOptions.MidlineLeft);
         carryingList = CreateList(panel.transform);
@@ -301,7 +337,7 @@ public class ModuleStationPanel : MonoBehaviour
         return label;
     }
 
-    private static void CreateButton(Transform parent, string text, UnityAction onClick, float width)
+    private static Button CreateButton(Transform parent, string text, UnityAction onClick, float width)
     {
         GameObject go = new GameObject("Button", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
         go.transform.SetParent(parent, false);
@@ -319,6 +355,7 @@ public class ModuleStationPanel : MonoBehaviour
 
         TMP_Text label = CreateText(go.transform, text, 22f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
         Stretch(label.rectTransform);
+        return button;
     }
 
     private static void Stretch(RectTransform rect)
