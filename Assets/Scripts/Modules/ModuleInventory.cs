@@ -87,6 +87,11 @@ public class ModuleInventory
     {
         if (!IsValidIndex(index)) return null;
 
+    // Larga o slot principal indicado (a estação não depende do slot selecionado).
+    public IModuleInfo DropMain(int index)
+    {
+        if (!IsValidIndex(index)) return null;
+
         IModuleInfo dropped = mainSlots[index];
         if (dropped == null) return null;
 
@@ -94,7 +99,6 @@ public class ModuleInventory
         ModuleDropped?.Invoke(dropped);
         return dropped;
     }
-    // Larga o slot principal indicado (a estação não depende do slot selecionado).
     // Q: larga o slot principal selecionado. Devolve null se estiver vazio.
     public IModuleInfo DropSelectedMain()
     {
@@ -105,6 +109,7 @@ public class ModuleInventory
         ModuleDropped?.Invoke(dropped);
         return dropped;
     }
+
 
     // Segurar Q: larga o módulo extra. Devolve null se estiver vazio.
     public IModuleInfo DropExtra()
