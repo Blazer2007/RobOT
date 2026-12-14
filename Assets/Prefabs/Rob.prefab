@@ -344,7 +344,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FootstepAudio
   loopClip: {fileID: 8300000, guid: 3327043c35866b54aa30d9b60e808188, type: 3}
-  volume: 0.6
+  volume: 0.1
   minSpeed: 0.6
   normalSpeed: 4
   fadeSpeed: 6

@@ -6,34 +6,53 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Painel único da estação: em cima o que a personagem leva (com "Guardar"), em baixo o que está no
-/// armazém (com "Levantar"). A interface é construída em código na primeira vez que abre, por isso
-/// não precisa de prefab nem de ligações no Inspector. Pausa o jogo enquanto está aberto.
-/// Fecha com E (na estação), Esc, o botão "Fechar" ou ao trocar de personagem.
+/// armazém (com "Levantar"). Pausa o jogo enquanto está aberto. Fecha com E (na estação), Esc,
+/// o botão "Fechar" ou ao trocar de personagem.
+///
+/// A INTERFACE PODE SER TUA: arrasta para os campos abaixo os objetos de uma UI que tenhas feito.
+/// Se os campos estiverem vazios, a UI é criada por código. Para partir de uma UI já feita e
+/// editá-la à mão: menu de contexto do componente (os três pontinhos) -> "Gerar UI editável".
 /// O painel só apresenta e encaminha: as regras estão no ModuleStorage e no ModuleInventory.
 /// </summary>
 public class ModuleStationPanel : MonoBehaviour
 {
-    private static readonly Color Backdrop = new Color(0f, 0f, 0f, 0.6f);
-    private static readonly Color PanelColor = new Color(0.10f, 0.12f, 0.15f, 0.97f);
-    private static readonly Color ButtonColor = new Color(0.20f, 0.45f, 0.65f, 1f);
-    private static readonly Color Muted = new Color(1f, 1f, 1f, 0.55f);
+    [Header("UI (opcional): vazio = criada por código")]
+    [SerializeField] private GameObject canvasRoot;             // o objeto que se liga e desliga (ex.: o Canvas)
+    [SerializeField] private TMP_Text titleText;                // opcional
+    [SerializeField] private TMP_Text weightText;               // opcional
+    [SerializeField] private TMP_Text energyText;               // opcional
+    [SerializeField] private RectTransform carryingList;        // onde entram as linhas do que a personagem leva
+    [SerializeField] private RectTransform storedList;          // onde entram as linhas do armazém
+    [SerializeField] private Button closeButton;                // opcional
+    [SerializeField] private ModuleStationRow rowTemplate;      // molde de uma linha (objeto da cena desativado ou prefab)
+
+    [Header("Textos")]
+    [SerializeField] private string titleFormat = "Estação de módulos  -  {0}";           // {0} = personagem
+    [SerializeField] private string weightFormat = "Peso transportado: {0:0.##} kg";      // {0} = peso
+    [SerializeField] private string energyFormat = "Energia: {0:0}/{1:0}  (cada operação gasta {2:0.##})";
+    [SerializeField] private string noEnergyFormat = "Sem energia: {0:0}/{1:0}  (cada operação gasta {2:0.##})";
+    [SerializeField] private string mainSlotLabel = "Principal";                          // vira "Principal 1", "Principal 2"
+    [SerializeField] private string extraSlotLabel = "Extra";
+    [SerializeField] private string emptySlotText = "(vazio)";
+    [SerializeField] private string emptyStorageText = "O armazém está vazio.";
+    [SerializeField] private string depositText = "Guardar";
+    [SerializeField] private string withdrawText = "Levantar";
+
+    [Header("Cores do texto")]
+    [SerializeField] private Color normalColor = Color.white;
+    [SerializeField] private Color mutedColor = new Color(1f, 1f, 1f, 0.55f);
+    [SerializeField] private Color noEnergyColor = new Color(1f, 0.45f, 0.4f, 1f);
 
     private ModuleStorage storage;
     private ModuleInventory inventory;
     private ModuleController controller;
-    private Vector3 outputPosition;
-    private Quaternion outputRotation;
-    private float previousTimeScale = 1f;
     private IEnergySupply supply;   // null = sem sistema de energia
     private float energyCost;
     private bool canPay = true;
-
-    private GameObject canvasRoot;
-    private TMP_Text titleText;
-    private TMP_Text weightText;
-    private TMP_Text energyText;
-    private RectTransform carryingList;
-    private RectTransform storedList;
+    private Vector3 outputPosition;
+    private Quaternion outputRotation;
+    private float previousTimeScale = 1f;
+    private bool closeWired;
 
     public bool IsOpen { get; private set; }
 
@@ -41,6 +60,11 @@ public class ModuleStationPanel : MonoBehaviour
     {
         ModuleStationPanel existing = FindFirstObjectByType<ModuleStationPanel>(FindObjectsInactive.Include);
         return existing != null ? existing : new GameObject("ModuleStationPanel").AddComponent<ModuleStationPanel>();
+    }
+
+    private void Awake()
+    {
+        if (canvasRoot != null) canvasRoot.SetActive(false); // a UI editável vê-se no editor, mas começa escondida
     }
 
     // ---------- Abrir / fechar ----------
@@ -172,26 +196,30 @@ public class ModuleStationPanel : MonoBehaviour
     {
         if (!IsOpen) return;
 
-        titleText.text = $"Estação de módulos  -  {controller.name}";
-        weightText.text = $"Peso transportado: {inventory.TotalMass:0.##} kg";
+        if (titleText != null) titleText.text = string.Format(titleFormat, controller.name);
+        if (weightText != null) weightText.text = string.Format(weightFormat, inventory.TotalMass);
 
         canPay = supply == null || energyCost <= 0f || supply.CanAfford(energyCost);
-        energyText.text = supply == null ? ""
-            : canPay ? $"Energia: {supply.Current:0}/{supply.Max:0}  (cada operação gasta {energyCost:0.##})"
-                     : $"Sem energia: {supply.Current:0}/{supply.Max:0}  (cada operação gasta {energyCost:0.##})";
-        energyText.color = canPay ? Muted : new Color(1f, 0.45f, 0.4f);
+        if (energyText != null)
+        {
+            energyText.text = supply == null ? "" : string.Format(canPay ? energyFormat : noEnergyFormat, supply.Current, supply.Max, energyCost);
+            energyText.color = canPay ? mutedColor : noEnergyColor;
+        }
 
         ClearChildren(carryingList);
-        AddCarryRow("Principal 1", inventory.GetMain(0), () => DepositMain(0));
-        AddCarryRow("Principal 2", inventory.GetMain(1), () => DepositMain(1));
-        AddCarryRow("Extra", inventory.Extra, DepositExtra);
+        for (int i = 0; i < ModuleInventory.MainSlotCount; i++)
+        {
+            int slot = i;
+            AddCarryRow($"{mainSlotLabel} {i + 1}", inventory.GetMain(i), () => DepositMain(slot));
+        }
+        AddCarryRow(extraSlotLabel, inventory.Extra, DepositExtra);
 
         ClearChildren(storedList);
-        if (storage.Count == 0) AddInfoRow("O armazém está vazio.");
+        if (storage.Count == 0) AddRow(storedList, emptyStorageText, mutedColor, null, null);
         foreach (IModuleInfo module in storage.Modules)
         {
             IModuleInfo captured = module;
-            AddRow($"{module.ModuleName}  ({module.Mass:0.##} kg)", Color.white, "Levantar", () => Withdraw(captured), storedList);
+            AddRow(storedList, $"{module.ModuleName}  ({module.Mass:0.##} kg)", normalColor, withdrawText, () => Withdraw(captured));
         }
     }
 
@@ -199,53 +227,89 @@ public class ModuleStationPanel : MonoBehaviour
     {
         if (module == null)
         {
-            AddRow($"{slotName}:  (vazio)", Muted, null, null, carryingList);
+            AddRow(carryingList, $"{slotName}:  {emptySlotText}", mutedColor, null, null);
             return;
         }
 
-        AddRow($"{slotName}:  {module.ModuleName}  ({module.Mass:0.##} kg)", Color.white, "Guardar", onDeposit, carryingList);
+        AddRow(carryingList, $"{slotName}:  {module.ModuleName}  ({module.Mass:0.##} kg)", normalColor, depositText, onDeposit);
     }
 
-    private void AddInfoRow(string text) => AddRow(text, Muted, null, null, storedList);
-
-    private void AddRow(string label, Color labelColor, string buttonText, UnityAction onClick, RectTransform parent)
+    private void AddRow(RectTransform parent, string text, Color color, string buttonText, UnityAction onClick)
     {
-        GameObject row = new GameObject("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
-        row.transform.SetParent(parent, false);
-        row.GetComponent<LayoutElement>().preferredHeight = 44f;
-
-        HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-        layout.spacing = 12f;
-        layout.childAlignment = TextAnchor.MiddleLeft;
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
-        layout.childForceExpandWidth = false;
-        layout.childForceExpandHeight = false;
-
-        TMP_Text text = CreateText(row.transform, label, 24f, FontStyles.Normal, labelColor, TextAlignmentOptions.MidlineLeft);
-        text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-
-        if (onClick != null) CreateButton(row.transform, buttonText, onClick, 170f).interactable = canPay;
+        ModuleStationRow row = Instantiate(rowTemplate, parent);
+        row.gameObject.SetActive(true);
+        row.Setup(text, color, buttonText, onClick, canPay);
     }
 
-    private static void ClearChildren(RectTransform parent)
+    private void ClearChildren(RectTransform parent)
     {
         for (int i = parent.childCount - 1; i >= 0; i--)
         {
-            GameObject child = parent.GetChild(i).gameObject;
-            child.SetActive(false); // sai do layout já; o Destroy só acontece no fim do frame
-            Destroy(child);
+            Transform child = parent.GetChild(i);
+            if (rowTemplate != null && child == rowTemplate.transform) continue; // o molde não se apaga
+
+            child.gameObject.SetActive(false); // sai do layout já; o Destroy só acontece no fim do frame
+            Destroy(child.gameObject);
         }
     }
 
-    // ---------- Construção da interface (uma vez) ----------
+    // ---------- Preparar a UI ----------
 
     private void EnsureBuilt()
     {
-        if (canvasRoot != null) return;
+        if (canvasRoot == null) BuildCanvas();
+
+        if (carryingList == null || storedList == null)
+            Debug.LogError($"{name}: faltam as listas (A levar / No armazém) na UI do painel.", this);
+
+        if (rowTemplate == null)
+        {
+            // UI própria sem molde de linha: cria-se um por código
+            rowTemplate = BuildRowTemplate((storedList != null ? storedList : (RectTransform)canvasRoot.transform));
+            rowTemplate.gameObject.SetActive(false);
+        }
+
+        if (closeButton != null && !closeWired)
+        {
+            closeButton.onClick.AddListener(Close);
+            closeWired = true;
+        }
 
         EnsureEventSystem();
+    }
 
+    private static void EnsureEventSystem()
+    {
+        if (FindFirstObjectByType<EventSystem>() != null) return;
+
+        GameObject go = new GameObject("EventSystem", typeof(EventSystem));
+        UnityEngine.InputSystem.UI.InputSystemUIInputModule module = go.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+        module.AssignDefaultActions();
+    }
+
+    // Cria a UI por código e guarda as referências nos campos acima
+    [ContextMenu("Gerar UI editável (depois edita à mão)")]
+    private void GenerateEditableUi()
+    {
+        if (Application.isPlaying) return;
+        if (canvasRoot != null)
+        {
+            Debug.LogWarning($"{name}: já há uma UI atribuída. Apaga-a e limpa os campos para gerar de novo.", this);
+            return;
+        }
+
+        BuildCanvas();
+        canvasRoot.SetActive(true); // visível para a poderes editar; em jogo começa escondida
+
+#if UNITY_EDITOR
+        UnityEditor.Undo.RegisterCreatedObjectUndo(canvasRoot, "Gerar UI da estação");
+        UnityEditor.EditorUtility.SetDirty(this);
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+#endif
+    }
+
+    private void BuildCanvas()
+    {
         canvasRoot = new GameObject("StationCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasRoot.transform.SetParent(transform, false);
 
@@ -261,12 +325,12 @@ public class ModuleStationPanel : MonoBehaviour
         // Fundo escuro que também apanha os cliques
         GameObject backdrop = new GameObject("Backdrop", typeof(RectTransform), typeof(Image));
         backdrop.transform.SetParent(canvasRoot.transform, false);
-        backdrop.GetComponent<Image>().color = Backdrop;
+        backdrop.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
         Stretch(backdrop.GetComponent<RectTransform>());
 
         GameObject panel = new GameObject("Panel", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
         panel.transform.SetParent(canvasRoot.transform, false);
-        panel.GetComponent<Image>().color = PanelColor;
+        panel.GetComponent<Image>().color = new Color(0.10f, 0.12f, 0.15f, 0.97f);
 
         RectTransform panelRect = panel.GetComponent<RectTransform>();
         panelRect.anchorMin = panelRect.anchorMax = panelRect.pivot = new Vector2(0.5f, 0.5f);
@@ -282,34 +346,52 @@ public class ModuleStationPanel : MonoBehaviour
 
         panel.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        titleText = CreateText(panel.transform, "Estação de módulos", 36f, FontStyles.Bold, Color.white, TextAlignmentOptions.MidlineLeft);
-        weightText = CreateText(panel.transform, "", 22f, FontStyles.Normal, Muted, TextAlignmentOptions.MidlineLeft);
-        energyText = CreateText(panel.transform, "", 22f, FontStyles.Normal, Muted, TextAlignmentOptions.MidlineLeft);
+        Color heading = new Color(0.55f, 0.8f, 1f);
+        titleText = CreateText(panel.transform, "Estação de módulos", 36f, FontStyles.Bold, normalColor, TextAlignmentOptions.MidlineLeft);
+        weightText = CreateText(panel.transform, "", 22f, FontStyles.Normal, mutedColor, TextAlignmentOptions.MidlineLeft);
+        energyText = CreateText(panel.transform, "", 22f, FontStyles.Normal, mutedColor, TextAlignmentOptions.MidlineLeft);
 
-        CreateText(panel.transform, "A levar", 26f, FontStyles.Bold, new Color(0.55f, 0.8f, 1f), TextAlignmentOptions.MidlineLeft);
-        carryingList = CreateList(panel.transform);
+        CreateText(panel.transform, "A levar", 26f, FontStyles.Bold, heading, TextAlignmentOptions.MidlineLeft);
+        carryingList = CreateList(panel.transform, "CarryingList");
 
-        CreateText(panel.transform, "No armazém", 26f, FontStyles.Bold, new Color(0.55f, 0.8f, 1f), TextAlignmentOptions.MidlineLeft);
-        storedList = CreateList(panel.transform);
+        CreateText(panel.transform, "No armazém", 26f, FontStyles.Bold, heading, TextAlignmentOptions.MidlineLeft);
+        storedList = CreateList(panel.transform, "StoredList");
 
-        CreateText(panel.transform, "E ou Esc para fechar", 18f, FontStyles.Italic, Muted, TextAlignmentOptions.MidlineLeft);
-        CreateButton(panel.transform, "Fechar", Close, 200f);
+        CreateText(panel.transform, "E ou Esc para fechar", 18f, FontStyles.Italic, mutedColor, TextAlignmentOptions.MidlineLeft);
+        closeButton = CreateButton(panel.transform, "Fechar", 200f, out _);
 
-        canvasRoot.SetActive(false);
+        // Molde de uma linha (desativado): é copiado para cada módulo
+        rowTemplate = BuildRowTemplate(panel.transform);
+        rowTemplate.gameObject.SetActive(false);
     }
 
-    private static void EnsureEventSystem()
+    private ModuleStationRow BuildRowTemplate(Transform parent)
     {
-        if (FindFirstObjectByType<EventSystem>() != null) return;
+        GameObject row = new GameObject("RowTemplate", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement), typeof(ModuleStationRow));
+        row.transform.SetParent(parent, false);
+        row.GetComponent<LayoutElement>().preferredHeight = 44f;
 
-        GameObject go = new GameObject("EventSystem", typeof(EventSystem));
-        UnityEngine.InputSystem.UI.InputSystemUIInputModule module = go.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
-        module.AssignDefaultActions();
+        HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+        layout.spacing = 12f;
+        layout.childAlignment = TextAnchor.MiddleLeft;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = false;
+        layout.childForceExpandHeight = false;
+
+        TMP_Text label = CreateText(row.transform, "", 24f, FontStyles.Normal, normalColor, TextAlignmentOptions.MidlineLeft);
+        label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+
+        Button button = CreateButton(row.transform, depositText, 170f, out TMP_Text buttonLabel);
+
+        ModuleStationRow component = row.GetComponent<ModuleStationRow>();
+        component.Bind(label, button, buttonLabel);
+        return component;
     }
 
-    private static RectTransform CreateList(Transform parent)
+    private static RectTransform CreateList(Transform parent, string objectName)
     {
-        GameObject list = new GameObject("List", typeof(RectTransform), typeof(VerticalLayoutGroup));
+        GameObject list = new GameObject(objectName, typeof(RectTransform), typeof(VerticalLayoutGroup));
         list.transform.SetParent(parent, false);
 
         VerticalLayoutGroup layout = list.GetComponent<VerticalLayoutGroup>();
@@ -337,23 +419,22 @@ public class ModuleStationPanel : MonoBehaviour
         return label;
     }
 
-    private static Button CreateButton(Transform parent, string text, UnityAction onClick, float width)
+    private static Button CreateButton(Transform parent, string text, float width, out TMP_Text label)
     {
         GameObject go = new GameObject("Button", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
         go.transform.SetParent(parent, false);
 
         Image image = go.GetComponent<Image>();
-        image.color = ButtonColor;
+        image.color = new Color(0.20f, 0.45f, 0.65f, 1f);
 
         Button button = go.GetComponent<Button>();
         button.targetGraphic = image;
-        button.onClick.AddListener(onClick);
 
         LayoutElement size = go.GetComponent<LayoutElement>();
         size.minWidth = size.preferredWidth = width;
         size.minHeight = size.preferredHeight = 40f;
 
-        TMP_Text label = CreateText(go.transform, text, 22f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
+        label = CreateText(go.transform, text, 22f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
         Stretch(label.rectTransform);
         return button;
     }
