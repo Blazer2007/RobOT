@@ -340,8 +340,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ElevatorButton
   elevator: {fileID: 2591871474691817863}
   characterChecker: {fileID: 9087361921785170778}
-  goDownPrompt: Descer
-  goUpPrompt: Subir
+  goDownPrompt: E - Descer
+  goUpPrompt: E - Subir
   missingCharactersPrompt: Faltam personagens
   blockedPrompt: Sobrecarregado
 --- !u!1 &4605432218311672442

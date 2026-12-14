@@ -9,8 +9,8 @@ public class ElevatorButton : MonoBehaviour, IInteractable
 {
     [SerializeField] private ElevatorMover elevator;
     [SerializeField] private CheckPlayerCount characterChecker; // vazio = não exige as duas personagens
-    [SerializeField][FormerlySerializedAs("normalPrompt")] private string goDownPrompt = "Descer";
-    [SerializeField] private string goUpPrompt = "Subir";
+    [SerializeField][FormerlySerializedAs("normalPrompt")] private string goDownPrompt = "E - Descer";
+    [SerializeField] private string goUpPrompt = "E - Subir";
     [SerializeField] private string missingCharactersPrompt = "Faltam personagens";
     [SerializeField] private string blockedPrompt = "Sobrecarregado"; // o elevador tem um requisito de partida por cumprir
 

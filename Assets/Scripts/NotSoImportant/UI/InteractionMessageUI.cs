@@ -9,6 +9,8 @@ using UnityEngine;
 public class InteractionMessageUI : MonoBehaviour
 {
     [SerializeField] private TMP_Text label;
+    [SerializeField] private Color normalColor = Color.white;
+    [SerializeField] private Color blockedColor = new Color(1f, 0.4f, 0.4f); // ex.: "Está escuro demais"
 
     private readonly List<(PlayerInteractor interactor, Action<IInteractable> handler)> subscriptions =
         new List<(PlayerInteractor, Action<IInteractable>)>();
@@ -49,12 +51,19 @@ public class InteractionMessageUI : MonoBehaviour
     {
         current = target;
         label.gameObject.SetActive(target != null);
-        if (target != null) label.text = target.Prompt;
+        if (target != null) Apply(target.Prompt);
     }
 
     // O texto pode mudar sem mudar o alvo (ex.: alavanca "Ligar" -> "Desligar")
     private void LateUpdate()
     {
-        if (current != null) label.text = current.Prompt;
+        if (current != null) Apply(current.Prompt);
+    }
+
+    // "E - Ligar" -> "[E] Ligar"; texto de bloqueio a vermelho
+    private void Apply(string prompt)
+    {
+        label.text = PromptFormat.Format(prompt, out bool blocked);
+        label.color = blocked ? blockedColor : normalColor;
     }
 }
