@@ -83,9 +83,6 @@ public class ModuleInventory
             ? PickupExtra(module)
             : PickupMain(module);
     }
-    public IModuleInfo DropMain(int index)
-    {
-        if (!IsValidIndex(index)) return null;
 
     // Larga o slot principal indicado (a estação não depende do slot selecionado).
     public IModuleInfo DropMain(int index)
