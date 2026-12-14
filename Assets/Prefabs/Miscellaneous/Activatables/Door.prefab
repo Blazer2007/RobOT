@@ -201,7 +201,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorSound
   openSound: {fileID: 8300000, guid: 2dc0767f1613e364f9364a94f086686a, type: 3}
   closeSound: {fileID: 0}
-  volume: 0.8
+  volume: 0.1
 --- !u!1 &6356004704315046896
 GameObject:
   m_ObjectHideFlags: 0

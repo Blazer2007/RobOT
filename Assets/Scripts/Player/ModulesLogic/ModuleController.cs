@@ -24,6 +24,10 @@ public class ModuleController : MonoBehaviour
     private AbilityContext context;
     private IRobotAbility activeAbility; // habilidade que está a ser mantida com o clique
 
+    private IEnergySupply energy;        // energia a gastar; null = não há sistema de energia no mapa (nada custa)
+    private bool energyResolved;
+    private float activeDrainPerSecond;  // custo por segundo da habilidade que está a ser mantida
+
     private bool dropKeyHeld;
     private bool extraDropped;
     private float dropHeldTime;
@@ -60,6 +64,7 @@ public class ModuleController : MonoBehaviour
         HandleUseInput();
         HandleAirJumpInput();
         HandleDropInput();
+        DrainActive();
     }
 
     // ---------- Consultas para a UI (a mira) ----------
@@ -113,7 +118,7 @@ public class ModuleController : MonoBehaviour
         IModuleInfo extra = Inventory.Extra;
         if (extra is not ModulePickup pickup || pickup.Data.Activation != ModuleActivation.AirJump) return;
 
-        if (abilities.TryGetValue(extra, out IRobotAbility ability) && ability.CanUse(context))
+        if (abilities.TryGetValue(extra, out IRobotAbility ability) && ability.CanUse(context) && TrySpendUse(pickup.Data))
             ability.Use(context);
     }
 
@@ -124,7 +129,8 @@ public class ModuleController : MonoBehaviour
             IModuleInfo selected = Inventory.SelectedMain;
             if (selected != null
                 && abilities.TryGetValue(selected, out IRobotAbility ability)
-                && ability.CanUse(context))
+                && ability.CanUse(context)
+                && TryBeginHold(selected))
             {
                 ability.Use(context);
                 activeAbility = ability;
@@ -198,9 +204,63 @@ public class ModuleController : MonoBehaviour
 
     private void ReleaseActive()
     {
+        activeDrainPerSecond = 0f;
         if (activeAbility == null) return;
         activeAbility.Release();
         activeAbility = null;
+    }
+
+    // ---------- Energia ----------
+
+    private IEnergySupply Energy
+    {
+        get
+        {
+            if (!energyResolved)
+            {
+                energy = EnergyLocator.For(gameObject);
+                energyResolved = true;
+            }
+            return energy;
+        }
+    }
+
+    // Custo por uso (ex.: salto do propulsor). Sem energia suficiente, a habilidade não dispara.
+    private bool TrySpendUse(ModuleData data)
+    {
+        if (Energy == null || data == null || data.EnergyPerUse <= 0f) return true;
+        if (Energy.TrySpend(data.EnergyPerUse)) return true;
+
+        Energy.NotifyDenied();
+        return false;
+    }
+
+    // Habilidades que se mantêm com o clique: pagam o custo de início e depois por segundo (ver DrainActive)
+    private bool TryBeginHold(IModuleInfo module)
+    {
+        activeDrainPerSecond = 0f;
+        if (Energy == null || module is not ModulePickup pickup) return true;
+
+        ModuleData data = pickup.Data;
+        // Exige energia para pelo menos meio segundo, para não começar e largar logo a seguir
+        float minimum = data.EnergyPerUse + data.EnergyPerSecond * 0.5f;
+        if (!Energy.CanAfford(minimum) || !Energy.TrySpend(data.EnergyPerUse))
+        {
+            Energy.NotifyDenied();
+            return false;
+        }
+
+        activeDrainPerSecond = data.EnergyPerSecond;
+        return true;
+    }
+
+    // Enquanto se segura (braço, gancho), gasta por segundo. Sem energia, larga o que seguravas.
+    private void DrainActive()
+    {
+        if (activeAbility == null || activeDrainPerSecond <= 0f || Energy == null) return;
+
+        Energy.Drain(activeDrainPerSecond * Time.deltaTime);
+        if (Energy.IsEmpty) ReleaseActive();
     }
 
     private void PlaceInFront(IModuleInfo module)

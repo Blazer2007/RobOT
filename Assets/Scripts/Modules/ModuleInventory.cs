@@ -96,7 +96,6 @@ public class ModuleInventory
         ModuleDropped?.Invoke(dropped);
         return dropped;
     }
-
     // Q: larga o slot principal selecionado. Devolve null se estiver vazio.
     public IModuleInfo DropSelectedMain()
     {
@@ -107,6 +106,7 @@ public class ModuleInventory
         ModuleDropped?.Invoke(dropped);
         return dropped;
     }
+
 
     // Segurar Q: larga o módulo extra. Devolve null se estiver vazio.
     public IModuleInfo DropExtra()

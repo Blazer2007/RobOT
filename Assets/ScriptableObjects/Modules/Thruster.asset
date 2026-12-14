@@ -17,6 +17,8 @@ MonoBehaviour:
   <SlotType>k__BackingField: 1
   <Activation>k__BackingField: 1
   <Mass>k__BackingField: 0.5
+  <EnergyPerUse>k__BackingField: 10
+  <EnergyPerSecond>k__BackingField: 0
   <Range>k__BackingField: 5
   <Force>k__BackingField: 8
   <Cooldown>k__BackingField: 0

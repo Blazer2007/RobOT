@@ -10,6 +10,7 @@ public class ModuleStation : MonoBehaviour, IInteractable
     [SerializeField] private ModuleStorageHub hub;        // vazio = procura na cena
     [SerializeField] private Transform outputPoint;       // onde cai o módulo que sai numa troca; vazio = à frente da estação
     [SerializeField] private string stationName = "Estação de módulos";
+    [SerializeField][Min(0f)] private float energyPerOperation = 5f; // energia que gasta cada guardar ou levantar
 
     private ModuleStationPanel panel;
 
@@ -39,7 +40,7 @@ public class ModuleStation : MonoBehaviour, IInteractable
         if (Time.timeScale == 0f) return; // jogo em pausa: não abre por cima do menu
 
         GetOutputPose(out Vector3 position, out Quaternion rotation);
-        panel.Open(hub.Storage, controller, position, rotation);
+        panel.Open(hub.Storage, controller, position, rotation, EnergyLocator.For(interactor), energyPerOperation);
     }
 
     private void GetOutputPose(out Vector3 position, out Quaternion rotation)

@@ -21,6 +21,12 @@ public class ModuleData : ScriptableObject, IModuleInfo
     // Não confundir com MaxMass, que é a massa máxima que a habilidade consegue levantar.
     [field: SerializeField, Min(0f)] public float Mass { get; private set; } = 1f;
 
+    // Energia (ver EnergyPool). Valores a 0 = o módulo não gasta nada.
+    // EnergyPerUse: gasta de uma vez ao ativar (ex.: cada salto do propulsor).
+    // EnergyPerSecond: gasta enquanto a habilidade está ativa (ex.: braço ou gancho a segurar).
+    [field: SerializeField, Min(0f)] public float EnergyPerUse { get; private set; } = 0f;
+    [field: SerializeField, Min(0f)] public float EnergyPerSecond { get; private set; } = 0f;
+
     // Parâmetros das habilidades
     [field: SerializeField] public float Range { get; private set; } = 5f;
     [field: SerializeField] public float Force { get; private set; } = 10f;
