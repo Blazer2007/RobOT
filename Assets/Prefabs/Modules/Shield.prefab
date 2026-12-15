@@ -359,8 +359,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShieldAbility
   heldSize: {x: 2, y: 2, z: 0.1}
   platformSize: {x: 2, y: 0.2, z: 2}
-  chestHeight: 1
+  bubbleRadius: 1.2
+  chestHeight: 0.3
   panelMaterial: {fileID: 2100000, guid: c0286842151472948952c390b827897b, type: 2}
+  modeKey: 99
   fixKey: 324
   platformLifetime: 10
   platformEnergyCost: 15
