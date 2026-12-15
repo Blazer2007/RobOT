@@ -24,3 +24,7 @@ MonoBehaviour:
   <Cooldown>k__BackingField: 0
   <MaxMass>k__BackingField: 10
   <AbilityPrefab>k__BackingField: {fileID: 2795280793428795830, guid: 25b2bba3fdf3fa04cbaba09769612c51, type: 3}
+  <TutorialSteps>k__BackingField:
+  - Text: "Aponta a uma caixa de ferro e mant\xE9m o clique esquerdo"
+    Key: 323
+    HoldSeconds: 1

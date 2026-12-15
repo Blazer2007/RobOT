@@ -342,9 +342,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ddabf92ac7c6364198823dd7b305f78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ModulePickup
-  data: {fileID: 11400000, guid: 36ffdd45499e4444ab0bb92fedf0f591, type: 2}
+  data: {fileID: 11400000, guid: ee1738cfc5db2fd42afa8d5fa22265bb, type: 2}
   fallLimitY: {x: 0, y: -20, z: 0}
-  onlyFor: []
+  onlyFor:
+  - {fileID: 399362598681319021, guid: 80e8f1c4266238545a028d587ecdc726, type: 3}
 --- !u!114 &5120856094201039005
 MonoBehaviour:
   m_ObjectHideFlags: 0

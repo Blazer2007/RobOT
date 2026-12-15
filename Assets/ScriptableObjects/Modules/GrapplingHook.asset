@@ -24,3 +24,7 @@ MonoBehaviour:
   <Cooldown>k__BackingField: 0.5
   <MaxMass>k__BackingField: 10
   <AbilityPrefab>k__BackingField: {fileID: 2795280793428795830, guid: 0949c75f44f23dd428a4e95e23d07770, type: 3}
+  <TutorialSteps>k__BackingField:
+  - Text: "Aponta ao ponto de agarrar e mant\xE9m o clique"
+    Key: 323
+    HoldSeconds: 1

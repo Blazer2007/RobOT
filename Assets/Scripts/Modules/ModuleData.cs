@@ -36,4 +36,8 @@ public class ModuleData : ScriptableObject, IModuleInfo
     // Prefab com o componente IRobotAbility; o ModuleController instancia-o ao equipar.
     // Pode ficar vazio (o módulo apanha-se e larga-se, mas não faz nada).
     [field: SerializeField] public GameObject AbilityPrefab { get; private set; }
+
+    // Instruções mostradas quando o módulo é apanhado pela primeira vez (ver ModuleTutorial).
+    // Vazio = sem tutorial.
+    [field: SerializeField] public TutorialStep[] TutorialSteps { get; private set; } = System.Array.Empty<TutorialStep>();
 }

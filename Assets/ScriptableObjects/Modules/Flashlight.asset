@@ -16,8 +16,15 @@ MonoBehaviour:
   <Icon>k__BackingField: {fileID: 0}
   <SlotType>k__BackingField: 0
   <Activation>k__BackingField: 0
+  <Mass>k__BackingField: 1
+  <EnergyPerUse>k__BackingField: 0
+  <EnergyPerSecond>k__BackingField: 0
   <Range>k__BackingField: 20
   <Force>k__BackingField: 10
   <Cooldown>k__BackingField: 0.2
   <MaxMass>k__BackingField: 10
   <AbilityPrefab>k__BackingField: {fileID: 6600590849854869432, guid: 92940adc9e0dbb644a7288bc68165363, type: 3}
+  <TutorialSteps>k__BackingField:
+  - Text: Clica para ligar
+    Key: 323
+    HoldSeconds: 0

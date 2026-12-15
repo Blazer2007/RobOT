@@ -24,3 +24,13 @@ MonoBehaviour:
   <Cooldown>k__BackingField: 0.3
   <MaxMass>k__BackingField: 10
   <AbilityPrefab>k__BackingField: {fileID: 6873355789120692028, guid: 5207161a59c5d8243852a0a0b2bff8c6, type: 3}
+  <TutorialSteps>k__BackingField:
+  - Text: "Mant\xE9m o clique esquerdo"
+    Key: 323
+    HoldSeconds: 0.5
+  - Text: Carrega em C para trocar entre painel e bolha
+    Key: 99
+    HoldSeconds: 0
+  - Text: "Carrega em G para atirar um m\xF3dulo"
+    Key: 103
+    HoldSeconds: 0
