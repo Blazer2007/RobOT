@@ -114,6 +114,7 @@ GameObject:
   - component: {fileID: 7738332662575264820}
   - component: {fileID: 4242634385106890868}
   - component: {fileID: 3369261695431792444}
+  - component: {fileID: 3814532391510559998}
   m_Layer: 7
   m_Name: Rob
   m_TagString: Rob
@@ -348,6 +349,35 @@ MonoBehaviour:
   minSpeed: 0.6
   normalSpeed: 4
   fadeSpeed: 6
+--- !u!114 &3814532391510559998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5532931502435102370}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9594ad9e86e992840ab5224dac42d248, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModuleThrower
+  throwKey: 103
+  extraModifier: 304
+  cancelKey: 324
+  fullChargeSeconds: 1.2
+  minSpeed: 4
+  maxSpeed: 14
+  arcDegrees: 15
+  chestHeight: 1
+  spawnDistance: 1
+  previewPoints: 40
+  previewTimeStep: 0.05
+  lineWidth: 0.05
+  lineMaterial: {fileID: 2100000, guid: 37546a41b4c319940a19aab001116567, type: 2}
+  previewHitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  aimCamera: {fileID: 0}
 --- !u!1 &6912345678901234561
 GameObject:
   m_ObjectHideFlags: 0

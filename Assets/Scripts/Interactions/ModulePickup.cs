@@ -79,6 +79,13 @@ public class ModulePickup : MonoBehaviour, IInteractable, IModuleInfo, IResetlab
         Physics.SyncTransforms();
     }
 
+    // Atirar: igual a largar, mas já com velocidade (ver ModuleThrower)
+    public void Throw(Vector3 position, Quaternion rotation, Vector3 velocity)
+    {
+        DropAt(position, rotation);
+        if (!body.isKinematic) body.linearVelocity = velocity;
+    }
+
     // Reiniciar sala: volta ao sítio original, MAS só se estiver no chão.
     // Se alguém o tem no inventário, mantém-se (o inventário não é reposto).
     public void ResetState()
