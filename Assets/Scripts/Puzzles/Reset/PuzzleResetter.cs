@@ -12,9 +12,16 @@ public class PuzzleResetter : MonoBehaviour
 
     private void Awake()
     {
+        var doors = new List<IResetlable>(); // portas ficam para o fim
+
         foreach (var tag in GetComponentsInChildren<PuzzleResetTarget>(true))
             foreach (var resettable in tag.GetComponents<IResetlable>())
-                targets.Add(resettable);
+            {
+                if (resettable is Door) doors.Add(resettable);
+                else targets.Add(resettable);
+            }
+
+        targets.AddRange(doors); // as portas leem os requisitos depois de repostos
 
         if (targets.Count == 0)
             Debug.LogWarning($"{name}: nenhum PuzzleResetTarget com IResetlable encontrado.", this);
