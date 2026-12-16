@@ -4,7 +4,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 public class ButtonManager : MonoBehaviour
 {
-    [SerializeField] private GameObject pausePanel;    
+    [SerializeField] private GameObject pausePanel;
+    [SerializeField] private GameObject optionsMenu;
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape) && !ModalUi.IsOpen) // com um painel modal aberto, o Esc fecha o painel
@@ -35,5 +36,9 @@ public class ButtonManager : MonoBehaviour
         Application.Quit();
     }
 
+    public void OpenOptions()
+    {
+        optionsMenu.SetActive(true);
+    }
 
 }
