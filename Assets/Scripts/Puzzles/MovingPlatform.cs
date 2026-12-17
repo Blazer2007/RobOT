@@ -6,7 +6,7 @@ public class MovingPlatform : MonoBehaviour, IMovingSurface, IResetlable
     [SerializeField] private Transform[] waypoints;
     [SerializeField] private float speed = 2f;
     [SerializeField] private float waitTime = 1f;
-    [SerializeField] private MonoBehaviour activationSourceBehaviour; // opcional
+    [SerializeField] private MonoBehaviour activationSourceBehaviour; // opcional: se não houver, a plataforma está sempre ativa
     [Tooltip("Modo elevador: com a fonte ativa vai até ao último waypoint e fica lá; " +
              "sem ela volta ao primeiro. Desligado = vai e volta (ping-pong) enquanto a fonte estiver ativa.")]
     [SerializeField] private bool returnWhenInactive;
