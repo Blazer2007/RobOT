@@ -32,8 +32,9 @@ public class ButtonManager : MonoBehaviour
         Time.timeScale = 1f;
     }
 
-    public void QuitGame() { 
-        Application.Quit();
+    public void BackToMenu() {
+        SceneManager.LoadScene("MainMenu");
+        Time.timeScale = 1f;
     }
 
     public void OpenOptions()
