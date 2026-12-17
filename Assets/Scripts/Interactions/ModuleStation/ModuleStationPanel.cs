@@ -16,6 +16,10 @@ using UnityEngine.UI;
 /// </summary>
 public class ModuleStationPanel : MonoBehaviour
 {
+    private static readonly Color Backdrop = new Color(0f, 0f, 0f, 0.6f);
+    private static readonly Color PanelColor = new Color(0.10f, 0.12f, 0.15f, 0.97f);
+    private static readonly Color ButtonColor = new Color(0.20f, 0.45f, 0.65f, 1f);
+    private static readonly Color Muted = new Color(1f, 1f, 1f, 0.55f);
     [Header("UI (opcional): vazio = criada por código")]
     [SerializeField] private GameObject canvasRoot;             // o objeto que se liga e desliga (ex.: o Canvas)
     [SerializeField] private TMP_Text titleText;                // opcional
