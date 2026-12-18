@@ -7,7 +7,7 @@ using UnityEngine;
 /// Configuração em ModuleData: Range (alcance), Force (velocidade da puxada, m/s), Cooldown.
 /// Acrescentar o gancho não alterou o braço, o propulsor nem o ModuleController (OCP).
 /// </summary>
-public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback
+public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback, ITutorialProbe
 {
     [SerializeField] private LayerMask aimLayers = ~0;
     [SerializeField] private float rayLength = 50f;                    // tem de cobrir câmara -> alvo
@@ -40,6 +40,22 @@ public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback
         if (target != null) return AbilityTargetState.Active;
         return Evaluate(ctx, out _) ? AbilityTargetState.Available : AbilityTargetState.None;
     }
+
+    // Para o tutorial (ITutorialProbe): target = há um alvo na mira (ou já preso), attached = preso, arrived = chegou
+    public bool? Probe(string id, AbilityContext ctx)
+    {
+        switch (id)
+        {
+            case "target":
+                AbilityTargetState state = GetTargetState(ctx);
+                return state == AbilityTargetState.Available || state == AbilityTargetState.Active;
+            case "attached": return target != null;
+            case "arrived": return target != null && arrived;
+            default: return null;
+        }
+    }
+
+    public string KeyLabel(string token) => token == "use" ? KeyLabels.Of(KeyCode.Mouse0) : null;
 
     public void Use(AbilityContext ctx)
     {

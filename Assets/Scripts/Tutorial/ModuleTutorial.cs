@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 /// <summary>
@@ -33,7 +34,9 @@ public class ModuleTutorial : MonoBehaviour
     private readonly Dictionary<string, IActivationSource> conditionSources = new Dictionary<string, IActivationSource>();
     private ITutorialView view;
     private TutorialProgress progress;
+    private readonly HashSet<string> warnedProbes = new HashSet<string>();
     private ModuleData current;
+    private ModulePickup currentPickup;
     private ModuleController owner;
     private bool visible;
 
@@ -72,7 +75,7 @@ public class ModuleTutorial : MonoBehaviour
     private void OnAcquired(ModuleController controller, IModuleInfo module)
     {
         if (module is ModulePickup pickup && !explained.Contains(pickup.Data))
-            Begin(pickup.Data, controller);
+            Begin(pickup, controller);
     }
 
     private void Update()
@@ -97,8 +100,8 @@ public class ModuleTutorial : MonoBehaviour
         if (Input.GetKeyDown(skipKey)) progress.Skip();
         else
         {
-            KeyCode key = progress.Current.Key;
-            if (progress.Tick(Input.GetKeyDown(key), Input.GetKey(key), Time.deltaTime) && !progress.IsFinished)
+            TutorialStep step = progress.Current;
+            if (progress.Tick(Input.GetKeyDown(step.Key), Input.GetKey(step.Key), ProbeState(step), Time.deltaTime) && !progress.IsFinished)
             {
                 visible = ShouldShow(); // o passo seguinte pode ter outra condição (outra zona)
                 if (visible) ShowCurrent(); else view.Hide();
@@ -113,10 +116,12 @@ public class ModuleTutorial : MonoBehaviour
         }
     }
 
-    private void Begin(ModuleData data, ModuleController controller)
+    private void Begin(ModulePickup pickup, ModuleController controller)
     {
+        ModuleData data = pickup.Data;
         if (view == null || data.TutorialSteps == null || data.TutorialSteps.Length == 0) return;
 
+        currentPickup = pickup;
         current = data;
         owner = controller;
         progress = new TutorialProgress(data.TutorialSteps);
@@ -143,18 +148,39 @@ public class ModuleTutorial : MonoBehaviour
         {
             ModuleController controller = subscription.controller;
             if (!controller.isActiveAndEnabled) continue;
-            if (controller.Inventory.SelectedMain is ModulePickup pickup) Begin(pickup.Data, controller);
+            if (controller.Inventory.SelectedMain is ModulePickup pickup) Begin(pickup, controller);
             return;
         }
     }
 
+    // Estado da habilidade para os passos Probe / KeyWhileProbe. Nome que a habilidade não conhece = erro avisado uma vez.
+    private bool ProbeState(TutorialStep step)
+    {
+        if (step.Completion == TutorialCompletion.Key) return false;
+
+        bool? value = (owner.GetAbility(currentPickup) as ITutorialProbe)?.Probe(step.ProbeId, owner.Context);
+        if (value == null && warnedProbes.Add($"{current.name}:{step.ProbeId}"))
+            Debug.LogError($"{name}: {current.name} tem um passo com o estado \"{step.ProbeId}\" que a habilidade não conhece (ITutorialProbe).", this);
+        return value ?? false;
+    }
+
+    // Troca {token} pelo nome da tecla que a habilidade usa agora (ex.: "{mode}" -> "C")
+    private string Format(string text)
+    {
+        ITutorialProbe probe = owner.GetAbility(currentPickup) as ITutorialProbe;
+        if (probe == null) return text;
+
+        return Regex.Replace(text, @"\{(\w+)\}", match => probe.KeyLabel(match.Groups[1].Value) ?? match.Value);
+    }
+
     private void ShowCurrent() =>
-        view.Show(current.ModuleName, progress.Current.Text, progress.Index, progress.Count);
+        view.Show(current.ModuleName, Format(progress.Current.Text), progress.Index, progress.Count);
 
     private void End()
     {
         progress = null;
         current = null;
+        currentPickup = null;
         owner = null;
         visible = false;
         view?.Hide();

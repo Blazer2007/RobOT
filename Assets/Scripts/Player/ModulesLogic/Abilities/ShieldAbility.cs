@@ -10,7 +10,7 @@ using UnityEngine;
 /// O custo de fixar está aqui (platformEnergyCost) porque é uma segunda ação do mesmo módulo.
 /// Não altera o ModuleController nem nenhuma habilidade existente (OCP).
 /// </summary>
-public class ShieldAbility : MonoBehaviour, IRobotAbility
+public class ShieldAbility : MonoBehaviour, IRobotAbility, ITutorialProbe
 {
     [Header("Projeção (painel)")]
     [SerializeField] private Vector3 heldSize = new Vector3(2f, 2f, 0.1f);
@@ -36,8 +36,34 @@ public class ShieldAbility : MonoBehaviour, IRobotAbility
     private Rigidbody platform;      // última plataforma fixada
     private bool bubble;             // formato atual: false = projeção, true = proteção em área
     private float nextUseTime;
+    private int switchedFrame = -10; // frame em que se trocou de formato (para o tutorial)
 
     public bool IsBubble => bubble;
+
+    // Para o tutorial (ITutorialProbe): held, panel, bubble, switched (acabou de trocar), platform
+    public bool? Probe(string id, AbilityContext ctx)
+    {
+        switch (id)
+        {
+            case "held": return held != null;
+            case "panel": return held != null && !bubble;
+            case "bubble": return held != null && bubble;
+            case "switched": return Time.frameCount - switchedFrame <= 1;
+            case "platform": return platform != null;
+            default: return null;
+        }
+    }
+
+    public string KeyLabel(string token)
+    {
+        switch (token)
+        {
+            case "use": return KeyLabels.Of(KeyCode.Mouse0);
+            case "mode": return KeyLabels.Of(modeKey);
+            case "fix": return KeyLabels.Of(fixKey);
+            default: return null;
+        }
+    }
 
     public void Setup(ModuleData moduleData) => data = moduleData;
 
@@ -70,6 +96,7 @@ public class ShieldAbility : MonoBehaviour, IRobotAbility
         if (Input.GetKeyDown(modeKey))
         {
             bubble = !bubble;
+            switchedFrame = Time.frameCount;
             Destroy(held.gameObject);
             SpawnHeld();
         }

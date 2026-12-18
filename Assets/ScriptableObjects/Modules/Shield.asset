@@ -25,12 +25,21 @@ MonoBehaviour:
   <MaxMass>k__BackingField: 10
   <AbilityPrefab>k__BackingField: {fileID: 6873355789120692028, guid: 5207161a59c5d8243852a0a0b2bff8c6, type: 3}
   <TutorialSteps>k__BackingField:
-  - Text: "Mant\xE9m o clique esquerdo"
+  - Text: "Mant\xE9m o {use} para levantar o escudo"
+    ConditionId: 
+    Completion: 1
+    ProbeId: held
     Key: 323
     HoldSeconds: 0.5
-  - Text: Carrega em C para trocar entre painel e bolha
+  - Text: Carrega em {mode} para trocar para a bolha
+    ConditionId: 
+    Completion: 1
+    ProbeId: switched
     Key: 99
     HoldSeconds: 0
-  - Text: "Carrega em G para atirar um m\xF3dulo"
+  - Text: Volta ao painel e carrega em {fix} para o fixar
+    ConditionId: 
+    Completion: 1
+    ProbeId: platform
     Key: 103
-    HoldSeconds: 0
+    HoldSeconds: 1

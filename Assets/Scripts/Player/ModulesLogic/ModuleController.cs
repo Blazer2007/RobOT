@@ -82,6 +82,10 @@ public class ModuleController : MonoBehaviour
         return ability.CanUse(context) ? AbilityTargetState.Available : AbilityTargetState.None;
     }
 
+    // Para o tutorial: a habilidade de um módulo (sem a usar) e o contexto de mira atual
+    public IRobotAbility GetAbility(IModuleInfo module) => abilities.TryGetValue(module, out IRobotAbility ability) ? ability : null;
+    public AbilityContext Context => context;
+
     // Chamado pelo ModulePickup quando o jogador carrega em E
     public bool TryPickup(ModulePickup pickup)
     {

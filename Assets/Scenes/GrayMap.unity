@@ -27332,6 +27332,14 @@ PrefabInstance:
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 826947042}
+    - target: {fileID: 7186268251915165757, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
+      propertyPath: 'controllers.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8608418959304164840}
+    - target: {fileID: 7186268251915165757, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
+      propertyPath: 'controllers.Array.data[1]'
+      value: 
+      objectReference: {fileID: 5347196337369932370}
     - target: {fileID: 7216713766832324089, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
       propertyPath: m_LocalPosition.x
       value: -14.48
@@ -27827,6 +27835,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 31995dbd4b61af4479c34fd7b43534a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResettableTransform
+--- !u!114 &5347196337369932370 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7877965299865580058, guid: a67740407cc34464d9ff9128723f8225, type: 3}
+  m_PrefabInstance: {fileID: 5744913445682985462}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3b94661393620a479785d69e7c4bfdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModuleController
 --- !u!1001 &5744913445682985462
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -28380,6 +28399,10 @@ PrefabInstance:
       propertyPath: rob
       value: 
       objectReference: {fileID: 8608418959304164838}
+    - target: {fileID: 7180737176322949112, guid: cabed8102a00f3047b87c1d7075dd8cf, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -15.199999
+      objectReference: {fileID: 0}
     - target: {fileID: 7604559570323895508, guid: cabed8102a00f3047b87c1d7075dd8cf, type: 3}
       propertyPath: ot
       value: 
@@ -28478,6 +28501,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 31995dbd4b61af4479c34fd7b43534a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResettableTransform
+--- !u!114 &8608418959304164840 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6458930879644439665, guid: a67740407cc34464d9ff9128723f8225, type: 3}
+  m_PrefabInstance: {fileID: 5744913445682985462}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3b94661393620a479785d69e7c4bfdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModuleController
 --- !u!1001 &8848123550845140190
 PrefabInstance:
   m_ObjectHideFlags: 0
