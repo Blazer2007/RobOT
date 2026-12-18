@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 220608165390824550}
   - component: {fileID: 7486296028932330033}
   - component: {fileID: 184828252452370656}
-  m_Layer: 9
+  m_Layer: 11
   m_Name: MagesticLight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -137,7 +137,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4767249810749413386}
   - component: {fileID: 98906408375014916}
-  m_Layer: 9
+  m_Layer: 11
   m_Name: LightTarget
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -202,7 +202,7 @@ GameObject:
   - component: {fileID: 4042621304180875587}
   - component: {fileID: 3755174849471020809}
   - component: {fileID: 5120856094201039005}
-  m_Layer: 9
+  m_Layer: 11
   m_Name: Shield
   m_TagString: Untagged
   m_Icon: {fileID: 0}
