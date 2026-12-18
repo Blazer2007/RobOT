@@ -11,13 +11,22 @@ using UnityEngine;
 /// ex.: a personagem é teleportada no respawn) para a zona não ficar ativa para sempre.
 /// </summary>
 [RequireComponent(typeof(Collider))]
-public class PlayerZoneTrigger : MonoBehaviour, IActivationSource
+public class PlayerZoneTrigger : MonoBehaviour, IActivationSource, ICharacterPresence
 {
     // colliders de personagens que estão dentro da zona
     private readonly HashSet<Collider> inside = new HashSet<Collider>();
 
     public bool IsActive { get; private set; }
     public event Action<bool> ActivationChanged;
+
+    // Esta personagem em concreto está dentro da zona?
+    public bool Contains(GameObject character)
+    {
+        IControllable wanted = character.GetComponentInParent<IControllable>();
+        foreach (Collider c in inside)
+            if (c != null && ReferenceEquals(c.GetComponentInParent<IControllable>(), wanted)) return true;
+        return false;
+    }
 
     // Ao adicionar o componente, o collider passa logo a trigger
     private void Reset() => GetComponent<Collider>().isTrigger = true;
