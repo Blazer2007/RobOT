@@ -206,6 +206,7 @@ GameObject:
   - component: {fileID: 6712027624014564970}
   - component: {fileID: 1552391086966044200}
   - component: {fileID: 651915101096481281}
+  - component: {fileID: 7414508423805633853}
   m_Layer: 0
   m_Name: RoomTrigger
   m_TagString: Untagged
@@ -263,6 +264,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomTrigger
   room: {fileID: 5893297813930410082}
   roomManager: {fileID: 0}
+--- !u!114 &7414508423805633853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 855308481095822683}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5265184802d34a9fbe0ddb7ab1190509, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomHint
+  title: "Eleva\xE7\xE3o"
+  steps:
+  - text: "Quem ficou do outro lado tamb\xE9m tem de passar. Ser\xE1 que aquela porta
+      s\xF3 se abre de um lado?"
+    doneWhen: {fileID: 9086520210140144054}
+  - text: "A plataforma est\xE1 alta demais para um salto. Repara no que se mexe,
+      e em quem o faz mexer."
+    doneWhen: {fileID: 3648245102748135006}
+  - text: "Do alto v\xEA-se melhor. O que abre a pr\xF3xima porta?"
+    doneWhen: {fileID: 8164550365344748221}
+  readSeconds: 6
+  skipKey: 13
 --- !u!1 &1150431238896618733
 GameObject:
   m_ObjectHideFlags: 0
@@ -1189,6 +1214,7 @@ GameObject:
   - component: {fileID: 8052636357618491238}
   - component: {fileID: 997018448872865557}
   - component: {fileID: 5010796214967062179}
+  - component: {fileID: 928911610660226398}
   m_Layer: 0
   m_Name: RoomTrigger
   m_TagString: Untagged
@@ -1246,6 +1272,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomTrigger
   room: {fileID: 2957622354384341990}
   roomManager: {fileID: 0}
+--- !u!114 &928911610660226398
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1948640079330754519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5265184802d34a9fbe0ddb7ab1190509, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomHint
+  title: "Sa\xEDda"
+  steps:
+  - text: "Chegaram juntos at\xE9 aqui. Continuem e colaborem, boa sorte!"
+    doneWhen: {fileID: 0}
+  readSeconds: 6
+  skipKey: 13
 --- !u!1 &2391120615106850558
 GameObject:
   m_ObjectHideFlags: 0
@@ -3108,6 +3152,7 @@ GameObject:
   - component: {fileID: 3611151007625957244}
   - component: {fileID: 4473594061620194256}
   - component: {fileID: 719155005488001222}
+  - component: {fileID: 670884538449686140}
   m_Layer: 0
   m_Name: RoomTrigger
   m_TagString: Untagged
@@ -3165,6 +3210,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomTrigger
   room: {fileID: 6797901219560077030}
   roomManager: {fileID: 0}
+--- !u!114 &670884538449686140
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5666643409666836992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5265184802d34a9fbe0ddb7ab1190509, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomHint
+  title: Conduta
+  steps:
+  - text: "H\xE1 passagens que n\xE3o foram feitas para todos."
+    doneWhen: {fileID: 0}
+  - text: "Compara o tamanho de cada um. O que um n\xE3o alcan\xE7a, o outro talvez
+      consiga."
+    doneWhen: {fileID: 4911632246935933458}
+  readSeconds: 6
+  skipKey: 13
 --- !u!1 &5748450738755098254
 GameObject:
   m_ObjectHideFlags: 0
@@ -14715,6 +14781,7 @@ GameObject:
   - component: {fileID: 1563437840482091581}
   - component: {fileID: 1200306114170902819}
   - component: {fileID: 2505688950472087452}
+  - component: {fileID: 3814813568351676706}
   m_Layer: 0
   m_Name: RoomTrigger
   m_TagString: Untagged
@@ -14772,6 +14839,42 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomTrigger
   room: {fileID: 7738010916057453323}
   roomManager: {fileID: 0}
+--- !u!114 &3814813568351676706
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7744401554703175110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5265184802d34a9fbe0ddb7ab1190509, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomHint
+  title: Companhia
+  steps:
+  - text: "Não estás sozinho aqui. Há alguém à espera de energia para acordar."
+    doneWhen: {fileID: 3749323538599753498}
+    doneWhenPressed: 0
+    doneWhenMoving: 0
+  - text: "Tab troca entre as personagens. Cada uma tem o seu papel."
+    doneWhen: {fileID: 0}
+    doneWhenPressed: 9
+    doneWhenMoving: 0
+  - text: "O O.T segue o Rob para onde ele for. F diz-lhe para ficar onde está, e outra vez F para voltar a seguir."
+    doneWhen: {fileID: 0}
+    doneWhenPressed: 102
+    doneWhenMoving: 0
+  - text: "Esta porta pede peso, mas não um peso qualquer. Um tem de ficar a segurá-la enquanto o outro passa."
+    doneWhen: {fileID: 2015264206571581163}
+    doneWhenPressed: 0
+    doneWhenMoving: 0
+  - text: "Se quem está a segurar sair dali, a porta fecha. Quem ficou para trás vai precisar de ajuda do outro lado."
+    doneWhen: {fileID: 0}
+    doneWhenPressed: 0
+    doneWhenMoving: 0
+  readSeconds: 6
+  skipKey: 13
 --- !u!1 &7913129847780786097
 GameObject:
   m_ObjectHideFlags: 0
@@ -14911,6 +15014,7 @@ GameObject:
   - component: {fileID: 4168981866645330200}
   - component: {fileID: 8030103709229353111}
   - component: {fileID: 6522805810250994498}
+  - component: {fileID: 379258745630114180}
   m_Layer: 0
   m_Name: RoomTrigger
   m_TagString: Untagged
@@ -14968,6 +15072,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomTrigger
   room: {fileID: 6803526776280193248}
   roomManager: {fileID: 0}
+--- !u!114 &379258745630114180
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8069481759219435791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5265184802d34a9fbe0ddb7ab1190509, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomHint
+  title: Primeiros passos
+  steps:
+  - text: "W A S D para andar."
+    doneWhen: {fileID: 0}
+    doneWhenPressed: 0
+    doneWhenMoving: 1
+  - text: "Mexe o rato para olhar à volta. V troca entre a câmara na primeira e na terceira pessoa."
+    doneWhen: {fileID: 0}
+    doneWhenPressed: 118
+    doneWhenMoving: 0
+  - text: "Espaço para saltar. Nem tudo o que está no caminho é uma parede."
+    doneWhen: {fileID: 0}
+    doneWhenPressed: 32
+    doneWhenMoving: 0
+  - text: "Esta porta não se abre sozinha. Algo nesta sala decide quando ela abre. Olha para as coisas: o que der para usar mostra a tecla."
+    doneWhen: {fileID: 2498737212772501185}
+    doneWhenPressed: 0
+    doneWhenMoving: 0
+  readSeconds: 6
+  skipKey: 13
 --- !u!1 &8122466165028105988
 GameObject:
   m_ObjectHideFlags: 0
@@ -16658,6 +16794,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4417294254764504524, guid: 95fb8da2378a02d4387cdc29922bc09b, type: 3}
   m_PrefabInstance: {fileID: 3443352323410169080}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &3749323538599753498 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2000015314722405346, guid: 95fb8da2378a02d4387cdc29922bc09b, type: 3}
+  m_PrefabInstance: {fileID: 3443352323410169080}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abefd87bedba37644b6aff7993fb8827, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Terminal
 --- !u!1001 &4145687751581830207
 PrefabInstance:
   m_ObjectHideFlags: 0
