@@ -28,6 +28,7 @@ public class OptionsMenu : MonoBehaviour
     [SerializeField] private GameObject audioSection;
     [SerializeField] private GameObject imageSection;
     [SerializeField] private GameObject controlsSection;
+    [SerializeField] private GameObject cheatsSection;
 
     [SerializeField] private GameObject OptionsCanva;
 
@@ -172,22 +173,17 @@ public class OptionsMenu : MonoBehaviour
         PlayerPrefs.DeleteKey("Bindings");
     }
 
-    public void ChooseAudio() { 
-        audioSection.SetActive(true);
-        imageSection.SetActive(false);
-        controlsSection.SetActive(false);
-    }
+    public void ChooseAudio() { ShowSection(audioSection); }
+    public void ChooseImage() { ShowSection(imageSection); }
+    public void ChooseControls() { ShowSection(controlsSection); }
+    public void ChooseCheats() { ShowSection(cheatsSection); }
 
-    public void ChooseImage() { 
-        audioSection.SetActive(false);
-        imageSection.SetActive(true);
-        controlsSection.SetActive(false);
-    }
-
-    public void ChooseControls() { 
-        audioSection.SetActive(false);
-        imageSection.SetActive(false);
-        controlsSection.SetActive(true);
+    private void ShowSection(GameObject section)
+    {
+        audioSection.SetActive(section == audioSection);
+        imageSection.SetActive(section == imageSection);
+        controlsSection.SetActive(section == controlsSection);
+        cheatsSection.SetActive(section == cheatsSection);
     }
 
     public void CloseOptionsMenu()

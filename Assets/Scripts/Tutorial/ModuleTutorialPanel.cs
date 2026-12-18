@@ -35,9 +35,15 @@ public class ModuleTutorialPanel : MonoBehaviour, ITutorialView
         canvasRoot.SetActive(false);
     }
 
+    private bool shown; // o que os tutoriais pediram; a pausa só esconde por cima disto
+
+    // com o jogo em pausa (timeScale 0) a caixa some e volta sozinha ao retomar
+    private void Update() => canvasRoot.SetActive(shown && Time.timeScale > 0f);
+
     public void Show(string title, string text, int stepIndex, int stepCount)
     {
-        canvasRoot.SetActive(true);
+        shown = true;
+        canvasRoot.SetActive(Time.timeScale > 0f);
         if (titleLabel != null) titleLabel.text = string.Format(titleFormat, title, stepIndex + 1, stepCount);
         instruction.text = text;
         if (hintLabel != null) hintLabel.text = hint;
@@ -55,6 +61,7 @@ public class ModuleTutorialPanel : MonoBehaviour, ITutorialView
 
     public void Hide()
     {
+        shown = false;
         if (canvasRoot != null) canvasRoot.SetActive(false);
     }
 
