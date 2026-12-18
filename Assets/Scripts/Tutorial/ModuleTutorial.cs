@@ -14,12 +14,23 @@ using UnityEngine;
 public class ModuleTutorial : MonoBehaviour
 {
     [SerializeField] private MonoBehaviour viewBehaviour;   // ITutorialView; vazio = o ModuleTutorialPanel da cena
+    [Serializable]
+    private struct NamedCondition
+    {
+        public string id;                 // o mesmo nome que se escreve em TutorialStep.ConditionId
+        public MonoBehaviour source;      // IActivationSource: zona (PlayerZoneTrigger), sensor de luz, laser, alavanca...
+    }
+
+    [Header("Condições dos passos (zona, sensor...)")]
+    [SerializeField] private NamedCondition[] conditions;
+
     [SerializeField] private KeyCode skipKey = KeyCode.Return;
     [SerializeField] private KeyCode reviewKey = KeyCode.H;
 
     private readonly List<(ModuleController controller, Action<IModuleInfo> handler)> subscriptions = new List<(ModuleController, Action<IModuleInfo>)>();
     private readonly HashSet<ModuleData> explained = new HashSet<ModuleData>();
 
+    private readonly Dictionary<string, IActivationSource> conditionSources = new Dictionary<string, IActivationSource>();
     private ITutorialView view;
     private TutorialProgress progress;
     private ModuleData current;
@@ -30,6 +41,13 @@ public class ModuleTutorial : MonoBehaviour
     {
         view = InterfaceResolver.ResolveOne<ITutorialView>(viewBehaviour) ?? FindFirstObjectByType<ModuleTutorialPanel>();
         if (view == null) Debug.LogError($"{name}: falta um ITutorialView (ModuleTutorialPanel).", this);
+
+        foreach (NamedCondition condition in conditions ?? new NamedCondition[0])
+        {
+            IActivationSource source = InterfaceResolver.ResolveOne<IActivationSource>(condition.source);
+            if (source == null) Debug.LogError($"{name}: a condição \"{condition.id}\" está vazia ou não implementa IActivationSource.", this);
+            else conditionSources[condition.id] = source;
+        }
     }
 
     private void OnEnable()
@@ -67,8 +85,8 @@ public class ModuleTutorial : MonoBehaviour
             return;
         }
 
-        // Só se mostra e avança enquanto a personagem que o apanhou está a ser controlada
-        bool shouldShow = owner != null && owner.isActiveAndEnabled;
+        // Só se mostra e avança enquanto a personagem que o apanhou está controlada e a condição do passo se cumpre
+        bool shouldShow = ShouldShow();
         if (shouldShow != visible)
         {
             visible = shouldShow;
@@ -81,7 +99,10 @@ public class ModuleTutorial : MonoBehaviour
         {
             KeyCode key = progress.Current.Key;
             if (progress.Tick(Input.GetKeyDown(key), Input.GetKey(key), Time.deltaTime) && !progress.IsFinished)
-                ShowCurrent();
+            {
+                visible = ShouldShow(); // o passo seguinte pode ter outra condição (outra zona)
+                if (visible) ShowCurrent(); else view.Hide();
+            }
             else view.SetHoldProgress(progress.HoldProgress);
         }
 
@@ -99,8 +120,20 @@ public class ModuleTutorial : MonoBehaviour
         current = data;
         owner = controller;
         progress = new TutorialProgress(data.TutorialSteps);
-        visible = true;
-        ShowCurrent();
+        visible = ShouldShow(); // se a condição do 1.º passo ainda não se cumpre, espera
+        if (visible) ShowCurrent();
+    }
+
+    private bool ShouldShow() => owner != null && owner.isActiveAndEnabled && ConditionMet(progress.Current);
+
+    // Sem condição (ou com um nome desconhecido, já avisado no Awake) o passo aparece sempre.
+    // Uma zona que saiba quem lá está só conta para a personagem que apanhou o módulo.
+    private bool ConditionMet(TutorialStep step)
+    {
+        if (string.IsNullOrEmpty(step.ConditionId) || !conditionSources.TryGetValue(step.ConditionId, out IActivationSource source))
+            return true;
+
+        return source is ICharacterPresence presence ? presence.Contains(owner.gameObject) : source.IsActive;
     }
 
     // H: repete o tutorial do módulo principal selecionado da personagem controlada

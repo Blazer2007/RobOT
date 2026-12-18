@@ -4,7 +4,7 @@ using System;
 public class PlayerInteractor : MonoBehaviour
 {
     [SerializeField] private float interactRadius = 2f; // Raio da esfera de interação com os objetos
-    [SerializeField] [Range(0f,1f)] private float interactRadiusGroundOffset = .75f; // Raio da esfera de interação com os objetos
+    [SerializeField][Range(0f, 1f)] private float interactRadiusGroundOffset = .75f; // Raio da esfera de interação com os objetos
     [SerializeField, Range(-1f, 1f)] private float minFacingDot = 0.3f; // Raio de visão do jogador
     [SerializeField] private KeyCode interactKey = KeyCode.E; // Tecla de interação
     [SerializeField] private LayerMask interactableLayers = ~0; // Layers interagiveis, "~" inverte o bit a seguir(~0 = todas)
@@ -15,13 +15,20 @@ public class PlayerInteractor : MonoBehaviour
     /// Emitido quando o alvo em foco muda (null = nenhum). A UI escuta isto.
     public event Action<IInteractable> FocusChanged;
 
+    /// Emitido depois de interagir com um objeto (ex.: o destaque deixa de pulsar quando já foi usado).
+    public event Action<IInteractable> Interacted;
+
     private void Update()
     {
         SetFocus(FindBestTarget()); // Procurar  o melhor alvo de foco de interação
 
         // Se o objeto(IInteractable) atual existir e se clicar na interactKey(E), interage com esse objeto
         if (current != null && Input.GetKeyDown(interactKey))
-            current.Interact(gameObject);
+        {
+            IInteractable used = current; // a interação pode mudar o foco
+            used.Interact(gameObject);
+            Interacted?.Invoke(used);
+        }
     }
 
     private void OnDisable() => SetFocus(null); // Se o jogador estiver desativado/eliminado tira-se o foco de qualquer objeto
@@ -29,7 +36,7 @@ public class PlayerInteractor : MonoBehaviour
     private IInteractable FindBestTarget() //Encontrar o melhor candidato de interação
     {
         int count = Physics.OverlapSphereNonAlloc(
-            transform.position + new Vector3(0,interactRadiusGroundOffset,0), interactRadius, buffer,
+            transform.position + new Vector3(0, interactRadiusGroundOffset, 0), interactRadius, buffer,
             interactableLayers, QueryTriggerInteraction.Collide); // Guarda quantos colliders estão dentro do raio de interação
 
         IInteractable best = null; // Iniciar a variavel do melhor candidato de interação com null
