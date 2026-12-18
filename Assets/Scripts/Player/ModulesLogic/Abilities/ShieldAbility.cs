@@ -10,7 +10,7 @@ using UnityEngine;
 /// O custo de fixar está aqui (platformEnergyCost) porque é uma segunda ação do mesmo módulo.
 /// Não altera o ModuleController nem nenhuma habilidade existente (OCP).
 /// </summary>
-public class ShieldAbility : MonoBehaviour, IRobotAbility, ITutorialProbe
+public class ShieldAbility : MonoBehaviour, IRobotAbility, ITutorialProbe, ILaserProtection
 {
     [Header("Projeção (painel)")]
     [SerializeField] private Vector3 heldSize = new Vector3(2f, 2f, 0.1f);
@@ -39,6 +39,7 @@ public class ShieldAbility : MonoBehaviour, IRobotAbility, ITutorialProbe
     private int switchedFrame = -10; // frame em que se trocou de formato (para o tutorial)
 
     public bool IsBubble => bubble;
+    public bool isProtected => held != null && bubble;
 
     // Para o tutorial (ITutorialProbe): held, panel, bubble, switched (acabou de trocar), platform
     public bool? Probe(string id, AbilityContext ctx)

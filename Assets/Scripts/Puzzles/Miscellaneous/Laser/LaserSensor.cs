@@ -53,6 +53,9 @@ public class LaserSensor : MonoBehaviour, IActivationSource, IInstigatorProvider
             Rigidbody rb = hits[i].attachedRigidbody;
             GameObject candidate = rb != null ? rb.gameObject : hits[i].gameObject;
 
+            ILaserProtection protection = candidate.GetComponentInChildren<ILaserProtection>();
+            if (protection != null && protection.isProtected) continue;
+
             if (candidate.TryGetComponent<IControllable>(out _)) return candidate; // as personagens têm prioridade
             if (first == null) first = candidate;
         }
