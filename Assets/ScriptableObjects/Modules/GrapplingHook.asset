@@ -31,7 +31,7 @@ MonoBehaviour:
     ProbeId: target
     Key: 323
     HoldSeconds: 0.5
-  - Text: "Mant\xE9m o {use} para te agarrares "
+  - Text: "Mant\xE9m o click para te agarrares "
     ConditionId: 
     Completion: 1
     ProbeId: attached
