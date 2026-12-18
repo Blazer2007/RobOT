@@ -225,7 +225,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2533712ab85749c4fbc904917356ee9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HighlightEffect
-  renderers: []
+  renderers:
+  - {fileID: 2399139559191956900}
   colorProperty: _EmissionColor
   color: {r: 0.2, g: 0.8, b: 1, a: 1}
   minIntensity: 0.15

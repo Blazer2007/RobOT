@@ -10,7 +10,7 @@ using UnityEngine;
 /// - Com dismissOnInteract, deixa de pulsar para sempre na primeira vez que um jogador interage com este
 ///   objeto (ou com um filho dele, ex.: a ModuleStation). Não volta com o reset da sala.
 /// </summary>
-public class HighlightEffect : MonoBehaviour, IActivatable
+public class HighlightEffect : MonoBehaviour, IActivatable, IFocusHighlightGate
 {
     [SerializeField] private Renderer[] renderers;                        // vazio = todos os MeshRenderer deste objeto e filhos
     [SerializeField] private string colorProperty = "_EmissionColor";    // nome da propriedade de cor no shader
@@ -32,6 +32,9 @@ public class HighlightEffect : MonoBehaviour, IActivatable
     private PlayerInteractor[] interactors;
 
     public bool IsOn => wanted && !dismissed;
+
+    // Enquanto este destaque está ligado, o InteractHighlighter não acrescenta o brilho de foco por cima
+    public bool SuppressFocusHighlight => IsOn;
 
     private void Awake()
     {

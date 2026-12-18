@@ -24206,7 +24206,7 @@ PrefabInstance:
       objectReference: {fileID: 826947042}
     - target: {fileID: 1532974553662164163, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
       propertyPath: m_VersionIndex
-      value: 19290
+      value: 19293
       objectReference: {fileID: 0}
     - target: {fileID: 1532974553662164163, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
       propertyPath: m_SelectedEdges.Array.size
@@ -28059,6 +28059,10 @@ PrefabInstance:
       propertyPath: sourceBehaviour
       value: 
       objectReference: {fileID: 2000015316430644766}
+    - target: {fileID: 4421953152731325885, guid: a67740407cc34464d9ff9128723f8225, type: 3}
+      propertyPath: maxRenderers
+      value: 16
+      objectReference: {fileID: 0}
     - target: {fileID: 5484016023362888124, guid: a67740407cc34464d9ff9128723f8225, type: 3}
       propertyPath: timer
       value: 
