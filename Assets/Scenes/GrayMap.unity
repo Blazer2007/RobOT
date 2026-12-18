@@ -24206,7 +24206,7 @@ PrefabInstance:
       objectReference: {fileID: 826947042}
     - target: {fileID: 1532974553662164163, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
       propertyPath: m_VersionIndex
-      value: 19242
+      value: 19290
       objectReference: {fileID: 0}
     - target: {fileID: 1532974553662164163, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
       propertyPath: m_SelectedEdges.Array.size
@@ -27292,6 +27292,26 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0.4
       objectReference: {fileID: 0}
+    - target: {fileID: 5774732886564629563, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.27
+      objectReference: {fileID: 0}
+    - target: {fileID: 5774732886564629563, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 6441461846324149689, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.07
+      objectReference: {fileID: 0}
+    - target: {fileID: 6441461846324149689, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 6441461846324149689, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 5.41
+      objectReference: {fileID: 0}
     - target: {fileID: 6658058137638162769, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
       propertyPath: ot
       value: 
@@ -27330,7 +27350,7 @@ PrefabInstance:
       objectReference: {fileID: 8608418959304164838}
     - target: {fileID: 8118231495459031727, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.747
+      value: 0.14
       objectReference: {fileID: 0}
     - target: {fileID: 8118231495459031727, guid: 064fe8839d6d889478d3e6a0fb384ed0, type: 3}
       propertyPath: m_LocalPosition.y
