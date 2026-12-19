@@ -10,11 +10,16 @@ public class MovingPlatform : MonoBehaviour, IMovingSurface, IResetlable
     [Tooltip("Modo elevador: com a fonte ativa vai até ao último waypoint e fica lá; " +
              "sem ela volta ao primeiro. Desligado = vai e volta (ping-pong) enquanto a fonte estiver ativa.")]
     [SerializeField] private bool returnWhenInactive;
+    [Tooltip("Opcional (ex.: PlatformPassengers): a plataforma espera nas paragens, e no início, até este requisito estar cumprido. " +
+             "Se a personagem sair a meio do trajeto, ela acaba o troço. Com uma fonte de ativação, exige as duas coisas.")]
+    [SerializeField] private MonoBehaviour passengersBehaviour;
 
     private Rigidbody body;
     private int holdFrom; // modo elevador: waypoint de onde saiu
     private int holdTo;   // modo elevador: waypoint para onde vai
     private IActivationSource activationSource;
+    private IRequirement passengers;
+    private bool atStop = true; // parada num waypoint (ou no início): só parte com os passageiros
     private Vector3[] points;
     private int targetIndex = 1;
     private int direction = 1;
@@ -25,6 +30,7 @@ public class MovingPlatform : MonoBehaviour, IMovingSurface, IResetlable
     public Vector3 Velocity { get; private set; }
 
     private bool IsRunning => activationSource == null || activationSource.IsActive;
+    private bool PassengersReady => passengers == null || passengers.IsMet;
 
     private void Awake()
     {
@@ -34,6 +40,10 @@ public class MovingPlatform : MonoBehaviour, IMovingSurface, IResetlable
 
         if (activationSourceBehaviour != null)
             activationSource = activationSourceBehaviour.GetComponent<IActivationSource>();
+
+        passengers = passengersBehaviour as IRequirement;
+        if (passengersBehaviour != null && passengers == null)
+            Debug.LogError($"{name}: {passengersBehaviour.GetType().Name} não implementa IRequirement.", this);
 
         if (waypoints == null || waypoints.Length < 2)
         {
@@ -55,6 +65,7 @@ public class MovingPlatform : MonoBehaviour, IMovingSurface, IResetlable
         targetIndex = 1;
         direction = 1;
         waitTimer = 0f;
+        atStop = true;
         holdFrom = holdTo = 0;
         Velocity = Vector3.zero;
 
@@ -74,9 +85,9 @@ public class MovingPlatform : MonoBehaviour, IMovingSurface, IResetlable
         }
 
         if (!IsRunning)
-        { 
-            Velocity = Vector3.zero; 
-            return; 
+        {
+            Velocity = Vector3.zero;
+            return;
         }
 
         if (waitTimer > 0f)
@@ -84,6 +95,16 @@ public class MovingPlatform : MonoBehaviour, IMovingSurface, IResetlable
             waitTimer -= Time.fixedDeltaTime;
             Velocity = Vector3.zero;
             return;
+        }
+
+        if (atStop)
+        {
+            if (!PassengersReady)
+            {
+                Velocity = Vector3.zero; // espera pelos passageiros
+                return;
+            }
+            atStop = false; // partiu: acaba o troço mesmo que eles saiam
         }
 
         Vector3 current = body.position;
@@ -112,6 +133,11 @@ public class MovingPlatform : MonoBehaviour, IMovingSurface, IResetlable
                 Velocity = Vector3.zero; // chegou: fica parado
                 return;
             }
+            if (IsRunning && !PassengersReady)
+            {
+                Velocity = Vector3.zero; // espera pelos passageiros para partir
+                return;
+            }
             holdTo += goal > holdTo ? 1 : -1;
         }
 
@@ -127,6 +153,7 @@ public class MovingPlatform : MonoBehaviour, IMovingSurface, IResetlable
         if (candidate < 0 || candidate >= points.Length) direction = -direction;
         targetIndex += direction;
         waitTimer = waitTime;
+        atStop = true;
     }
 
     private void OnDrawGizmos()

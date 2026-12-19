@@ -1,10 +1,9 @@
-// PlayerInput.cs
 using UnityEngine;
 
 public class PlayerInput : MonoBehaviour, IMoveInput
 {
     [SerializeField] private float jumpBufferTime = 0.15f;
-
+    [HideInInspector] public bool IsMoving { get; private set; }
     private float lastJumpPressTime = float.NegativeInfinity;
 
     public Vector2 Move { get; private set; }
@@ -12,6 +11,7 @@ public class PlayerInput : MonoBehaviour, IMoveInput
     private void Update()
     {
         Move = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+        IsMoving = Move != Vector2.zero;
 
         if (Input.GetButtonDown("Jump"))
             lastJumpPressTime = Time.time;

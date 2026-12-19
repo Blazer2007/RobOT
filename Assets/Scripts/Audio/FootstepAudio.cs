@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 /// <summary>
@@ -7,6 +8,8 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class FootstepAudio : MonoBehaviour
 {
+    [Tooltip("Referência ao input do jogador(PlayerInput)")]
+    [SerializeField] private PlayerInput input;
     [SerializeField] private AudioClip loopClip;
     [SerializeField, Range(0f, 1f)] private float volume = 0.6f;
     [Tooltip("Velocidade (m/s) a partir da qual se ouve.")]
@@ -44,7 +47,7 @@ public class FootstepAudio : MonoBehaviour
         v.y = 0f;
         float speed = v.magnitude;
         bool onGround = grounded == null || grounded.IsGrounded;
-        bool moving = onGround && speed > minSpeed;
+        bool moving = onGround && speed > minSpeed && input.IsMoving;
 
         float target = moving ? volume : 0f;
         source.volume = Mathf.MoveTowards(source.volume, target, fadeSpeed * Time.deltaTime);

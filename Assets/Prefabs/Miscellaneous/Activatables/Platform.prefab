@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 2268191425161860771}
   - component: {fileID: 4225630047668245880}
   - component: {fileID: 1850839903543588238}
+  - component: {fileID: 6940727927627742292}
   m_Layer: 6
   m_Name: Platform
   m_TagString: Untagged
@@ -104,6 +105,7 @@ MonoBehaviour:
   waitTime: 1
   activationSourceBehaviour: {fileID: 0}
   returnWhenInactive: 0
+  passengersBehaviour: {fileID: 0}
 --- !u!114 &4225630047668245880
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -128,6 +130,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64380c54e02f1fb48b9f59a829ed9605, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PuzzleResetTarget
+--- !u!114 &6940727927627742292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5955194561199598436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87b9bbfae6cc6984497f701e0b3a003c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformPassengers
+  required: 2
+  boxCenter: {x: 0, y: 1, z: 0}
+  boxSize: {x: 2, y: 1.5, z: 2}
+  characterLayers:
+    serializedVersion: 2
+    m_Bits: 384
 --- !u!1 &6190219382324257873
 GameObject:
   m_ObjectHideFlags: 0

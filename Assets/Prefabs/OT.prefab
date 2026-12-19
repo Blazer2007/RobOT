@@ -307,6 +307,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 376eb0c19a44f484ab4007c4066bd240, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FootstepAudio
+  input: {fileID: 4404171639449679973}
   loopClip: {fileID: 8300000, guid: 9124aa54bf8baf3469c6ab117b041483, type: 3}
   volume: 0.1
   minSpeed: 0.6
