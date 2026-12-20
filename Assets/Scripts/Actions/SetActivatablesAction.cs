@@ -9,7 +9,7 @@ public class SetActivatablesAction : MonoBehaviour, IAction
     public enum Mode { TurnOn, TurnOff, Toggle }
 
     [SerializeField] private Mode mode = Mode.TurnOff;
-    [SerializeField] private MonoBehaviour[] targets; // IActivatable
+    [SerializeField] private MonoBehaviour[] targets; // IActivatable, os objetos que serão ativados/desativados.
 
     private IActivatable[] activatables;
 

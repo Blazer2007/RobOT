@@ -10,6 +10,7 @@ public class TrapdoorMover : MonoBehaviour, IResetlable
 {
     [SerializeField] private TrapdoorDetector trapdoorDetector; // Filho com o trigger
     [SerializeField] private TrapdoorOpener trapdoorOpener;
+    [SerializeField] private MultiTrapdoorShutter shutter; // opcional: só fecha quando este autorizar (várias trapdoors em conjunto)
     [SerializeField] private Vector3 shutOffset = new Vector3(0, -3, 0);
     [SerializeField][Range(0.5f, 6f)] private float speed = 2f;
 
@@ -21,8 +22,8 @@ public class TrapdoorMover : MonoBehaviour, IResetlable
     private bool puzzleComplete;      // Requisitos do puzzle cumpridos
     private bool shutNotified;        // Evita emitir OnTrapdoorShut várias vezes
 
-    // Fecha apenas se estão aprisionados E o puzzle ainda não está completo
-    private bool ShouldBeShut => charactersTrapped && !puzzleComplete;
+    // Fecha apenas se estão aprisionados, o puzzle ainda não está completo e (se houver) o shutter autorizou
+    private bool ShouldBeShut => charactersTrapped && !puzzleComplete && (shutter == null || shutter.IsAuthorized);
 
     public event Action OnTrapdoorShut;
 

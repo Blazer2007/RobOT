@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.ProBuilder.Editor::UnityEditor.ProBuilder.MaterialPalette
   array:
   - {fileID: 2100000, guid: c22777d6e868e4f2fb421913386b154e, type: 2}
-  - {fileID: 0}
+  - {fileID: -876546973899608171, guid: a5ad879d1bb1bc448b9098317b2ac8b0, type: 3}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
