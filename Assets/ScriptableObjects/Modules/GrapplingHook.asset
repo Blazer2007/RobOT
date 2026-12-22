@@ -18,7 +18,7 @@ MonoBehaviour:
   <Activation>k__BackingField: 0
   <Mass>k__BackingField: 1
   <EnergyPerUse>k__BackingField: 0
-  <EnergyPerSecond>k__BackingField: 8
+  <EnergyPerSecond>k__BackingField: 4
   <Range>k__BackingField: 15
   <Force>k__BackingField: 12
   <Cooldown>k__BackingField: 0.5

@@ -1,18 +1,26 @@
 using UnityEngine;
 
 /// <summary>
-/// Habilidade "gancho": mantém o clique para prender o IGrappleTarget que está na mira.
-/// A regra do peso (GrappleRule) decide quem se move: alvo mais pesado que tu -> és puxado até lá;
-/// alvo mais leve ou igual -> vem ter contigo. Ao chegar, fica preso/pendurado até largares o clique.
-/// Configuração em ModuleData: Range (alcance), Force (velocidade da puxada, m/s), Cooldown.
+/// Habilidade "gancho": mantém o clique esquerdo para prender o IGrappleTarget que está na mira.
+/// Prender não puxa: fica uma corda com o comprimento que havia no clique (RopeMath). Com a corda esticada
+/// a personagem balança; no ar o WASD dá um empurrão. Mantém a Reel Key (clique direito) para recolher a corda;
+/// ao largá-la a corda fica com esse comprimento. Soltar o clique esquerdo larga o gancho.
+/// A regra do peso (GrappleRule) decide quem está preso à corda: alvo mais pesado que tu -> és tu
+/// (balanças); alvo mais leve ou igual -> é ele (a caixa fica pendurada de ti e vem ter contigo ao recolher).
+/// Configuração em ModuleData: Range (alcance), Force (velocidade ao recolher, m/s), Cooldown.
 /// Acrescentar o gancho não alterou o braço, o propulsor nem o ModuleController (OCP).
 /// </summary>
+[DefaultExecutionOrder(100)] // depois do PlayerMover, para a corda ter a última palavra sobre a velocidade
 public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback, ITutorialProbe
 {
     [SerializeField] private LayerMask aimLayers = ~0;
     [SerializeField] private float rayLength = 50f;                    // tem de cobrir câmara -> alvo
-    [SerializeField][Min(0.1f)] private float stopDistance = 1.5f;     // distância a que se considera "chegou"
-    [SerializeField][Min(0.5f)] private float maxPullTime = 5f;        // se não chegar a tempo, larga
+    [SerializeField][Min(0.1f)] private float stopDistance = 1.5f;     // comprimento mínimo da corda / distância a que se considera "chegou"
+    [SerializeField] private KeyCode reelKey = KeyCode.Mouse1;         // mantém para recolher a corda
+    [SerializeField][Min(0f)] private float swingAcceleration = 8f;    // empurrão do WASD no ar, em m/s²
+    [SerializeField][Min(0f)] private float boxDamping = 4f;           // trava a caixa pendurada (por segundo)
+    [SerializeField][Min(1f)] private float reelAcceleration = 30f;    // m/s² ao arrancar, ao travar e ao chegar: menor = mais suave
+    [SerializeField][Min(0f)] private float releaseSpeedCap = 2f;      // velocidade horizontal máxima ao largar a meio de recolher (a vertical mantém-se)
     [SerializeField] private bool keepMomentum = true;                 // ao largar, a personagem mantém a velocidade
     [SerializeField][Min(0.1f)] private float maxMomentumTime = 2f;    // tempo máximo a manter essa velocidade
     [SerializeField][Min(0f)] private float boxReleaseMaxSpeed = 8f;   // velocidade máxima com que se larga uma caixa
@@ -24,7 +32,12 @@ public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback, ITut
     private IGrappleTarget target;
     private Rigidbody userBody;
     private GrappleOutcome outcome;
-    private float pullStartTime;
+    private AbilityContext context;
+    private IGroundedState userGrounded;
+    private IMoveInput userInput;
+    private float ropeLength;
+    private bool reeling;
+    private bool braking; // acabou de recolher e ainda está a travar até parar
     private bool arrived;
     private float nextUseTime;
 
@@ -51,11 +64,20 @@ public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback, ITut
                 return state == AbilityTargetState.Available || state == AbilityTargetState.Active;
             case "attached": return target != null;
             case "arrived": return target != null && arrived;
+            case "reeling": return target != null && reeling;
             default: return null;
         }
     }
 
-    public string KeyLabel(string token) => token == "use" ? KeyLabels.Of(KeyCode.Mouse0) : null;
+    public string KeyLabel(string token)
+    {
+        switch (token)
+        {
+            case "use": return KeyLabels.Of(KeyCode.Mouse0);
+            case "reel": return KeyLabels.Of(reelKey);
+            default: return null;
+        }
+    }
 
     public void Use(AbilityContext ctx)
     {
@@ -76,8 +98,24 @@ public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback, ITut
         target = found;
         outcome = result;
         arrived = false;
-        pullStartTime = Time.time;
+        reeling = false;
+        braking = false;
+        context = ctx;
+        userGrounded = ctx.User.GetComponent<IGroundedState>();
+        userInput = ctx.User.GetComponent<IMoveInput>();
         puller.Begin(moved);
+
+        if (outcome == GrappleOutcome.PullUser)
+        {
+            puller.SetGravity(true);          // balança como um pêndulo
+            puller.SetControlLocked(false);   // no chão anda normalmente; o FixedUpdate bloqueia quando sai do chão
+        }
+        else
+        {
+            moved.linearVelocity = Vector3.zero; // a caixa fica no sítio, à distância a que estava
+        }
+
+        ropeLength = Mathf.Max(stopDistance, Vector3.Distance(moved.position, Anchor));
 
         if (outcome == GrappleOutcome.PullTarget)
         {
@@ -98,10 +136,24 @@ public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback, ITut
             target.EndPull();
         }
 
+        // Largar a meio de recolher: a velocidade vertical mantém-se (para passares por cima do que estavas a agarrar);
+        // a horizontal é só a da aproximação, por isso fica limitada (não te lança para a frente)
+        if ((reeling || braking) && outcome == GrappleOutcome.PullUser && puller.IsActive)
+        {
+            Vector3 velocity = puller.Body.linearVelocity;
+            Vector3 horizontal = Vector3.ClampMagnitude(new Vector3(velocity.x, 0f, velocity.z), releaseSpeedCap);
+            puller.Body.linearVelocity = new Vector3(horizontal.x, velocity.y, horizontal.z);
+        }
+
         puller.End(keepMomentum, maxMomentumTime, boxReleaseMaxSpeed);
         target = null;
         userBody = null;
+        context = null;
+        userGrounded = null;
+        userInput = null;
         arrived = false;
+        reeling = false;
+        braking = false;
 
         nextUseTime = Time.time + (data != null ? data.Cooldown : 0f);
     }
@@ -119,10 +171,71 @@ public class GrapplingHook : MonoBehaviour, IRobotAbility, ITargetFeedback, ITut
             return;
         }
 
-        Vector3 destination = outcome == GrappleOutcome.PullUser ? target.AttachPoint : userBody.position;
-        arrived = puller.Step(destination, data.Force, stopDistance, Time.fixedDeltaTime);
+        Rigidbody moved = puller.Body;
+        float deltaTime = Time.fixedDeltaTime;
+        float distance = Vector3.Distance(moved.position, Anchor);
 
-        if (!arrived && Time.time - pullStartTime > maxPullTime) Release();
+        reeling = Input.GetKey(reelKey);
+        if (reeling && outcome == GrappleOutcome.PullTarget) ropeLength = RopeMath.Reel(ropeLength, distance, data.Force, stopDistance, deltaTime);
+
+        Vector3 velocity = moved.linearVelocity;
+
+        if (outcome == GrappleOutcome.PullUser)
+        {
+            // No chão e sem recolher, o PlayerMover continua a mandar; no ar (ou a recolher) manda a corda
+            bool airborne = userGrounded == null || !userGrounded.IsGrounded;
+            puller.SetControlLocked(airborne || reeling || braking);
+            puller.SetGravity(!(reeling || braking)); // a recolher (ou a travar) não cais nem ganhas embalo
+
+            // A corda acompanha a personagem: só tira a folga, nunca a deixa afastar-se. Quem aproxima é o Approach.
+            if (reeling || braking) ropeLength = Mathf.Max(stopDistance, Mathf.Min(ropeLength, distance));
+
+            if (reeling)
+            {
+                // só se aproxima, mas acelera e abranda aos poucos (reelAcceleration) em vez de dar um salto de velocidade
+                Vector3 wanted = RopeMath.Approach(moved.position, Anchor, data.Force, stopDistance, reelAcceleration, deltaTime);
+                velocity = Vector3.MoveTowards(velocity, wanted, reelAcceleration * deltaTime);
+                braking = true;
+            }
+            else if (braking)
+            {
+                // largou a tecla: trava até parar, sem impulso (e só então volta a gravidade e o balanço)
+                velocity = Vector3.MoveTowards(velocity, Vector3.zero, reelAcceleration * deltaTime);
+                if (velocity.sqrMagnitude < 0.01f) braking = false;
+            }
+            else if (airborne) velocity += SwingPush() * (swingAcceleration * deltaTime);
+        }
+        else
+        {
+            velocity *= Mathf.Max(0f, 1f - boxDamping * deltaTime);
+        }
+
+        moved.angularVelocity = Vector3.zero;
+        moved.linearVelocity = RopeMath.Constrain(moved.position, velocity, Anchor, AnchorVelocity, ropeLength, deltaTime, data.Force);
+        arrived = distance <= stopDistance + 0.05f;
+    }
+
+    // Onde a corda está presa: no alvo (ficas tu preso) ou em ti (é o alvo que está preso)
+    private Vector3 Anchor => outcome == GrappleOutcome.PullUser ? target.AttachPoint : userBody.position;
+
+    private Vector3 AnchorVelocity
+    {
+        get
+        {
+            Rigidbody anchorBody = outcome == GrappleOutcome.PullUser ? target.Body : userBody;
+            return anchorBody != null ? anchorBody.linearVelocity : Vector3.zero;
+        }
+    }
+
+    // Direção do WASD em relação à câmara (como o PlayerMover), só no plano horizontal
+    private Vector3 SwingPush()
+    {
+        if (userInput == null) return Vector3.zero;
+
+        Vector2 move = userInput.Move;
+        Vector3 direction = Vector3.ClampMagnitude(new Vector3(move.x, 0f, move.y), 1f);
+        Quaternion yaw = context.Camera != null ? Quaternion.Euler(0f, context.Camera.transform.eulerAngles.y, 0f) : Quaternion.identity;
+        return yaw * direction;
     }
 
     // O primeiro objeto atingido pelo raio (ignorando a própria personagem) decide:

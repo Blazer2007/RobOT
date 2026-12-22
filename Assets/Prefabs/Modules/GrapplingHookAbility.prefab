@@ -234,8 +234,15 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   rayLength: 50
-  stopDistance: 1.5
-  maxPullTime: 5
+  stopDistance: 0.5
+  reelKey: 324
+  swingAcceleration: 4
+  boxDamping: 4
+  reelAcceleration: 15
+  releaseSpeedCap: 0.75
+  keepMomentum: 1
+  maxMomentumTime: 2
+  boxReleaseMaxSpeed: 8
 --- !u!1 &4496396465709550292
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,10 +1,10 @@
 using UnityEngine;
 
 /// <summary>
-/// Move um Rigidbody em linha reta para um destino, por velocidade (respeita colisões).
-/// Serve tanto para puxar a personagem como para trazer um alvo. Enquanto puxa, desliga a gravidade
-/// e, se o corpo tiver um IMovementLock (PlayerMover), suspende o controlo normal. Ao chegar
-/// fica parado no sítio (pendurado) até End().
+/// Guarda o estado de um Rigidbody que o gancho está a controlar (serve para a personagem e para uma caixa):
+/// gravidade, bloqueio do controlo normal (se tiver um IMovementLock, como o PlayerMover) e o que fazer ao largar.
+/// Começa com a gravidade desligada e o controlo bloqueado; o gancho liga/desliga cada coisa conforme precisa.
+/// Quem move o corpo (a corda) é o gancho.
 /// </summary>
 public sealed class RigidbodyPuller
 {
@@ -28,25 +28,18 @@ public sealed class RigidbodyPuller
         momentumCarrier = body.GetComponent<IMomentumCarrier>();
     }
 
-    // Devolve true quando já está a stopDistance (ou menos) do destino.
-    public bool Step(Vector3 destination, float speed, float stopDistance, float deltaTime)
+    public Rigidbody Body => body;
+
+    public void SetGravity(bool on)
     {
-        if (body == null) return false;
+        if (body != null) body.useGravity = on;
+    }
 
-        Vector3 toDestination = destination - body.position;
-        float remaining = toDestination.magnitude - stopDistance;
-        body.angularVelocity = Vector3.zero;
-
-        if (remaining <= 0f)
-        {
-            body.linearVelocity = Vector3.zero;
-            return true;
-        }
-
-        // Nunca anda mais do que falta num passo: não passa do destino
-        float step = Mathf.Min(speed, remaining / deltaTime);
-        body.linearVelocity = toDestination.normalized * step;
-        return false;
+    // Bloquear/desbloquear o controlo normal (andar, saltar). Pode repetir-se sem problema.
+    public void SetControlLocked(bool locked)
+    {
+        if (locked) movementLock?.Lock(this);
+        else movementLock?.Unlock(this);
     }
 
     // keepMomentum: a personagem mantém a velocidade com que vinha (durante maxCarryTime, a perder-se aos poucos).
