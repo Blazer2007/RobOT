@@ -134,7 +134,7 @@ MonoBehaviour:
   hub: {fileID: 0}
   outputPoint: {fileID: 0}
   stationName: "Esta\xE7\xE3o de m\xF3dulos"
-  energyPerOperation: 5
+  energyPerOperation: 2.5
 --- !u!65 &9077115851398403596
 BoxCollider:
   m_ObjectHideFlags: 0
