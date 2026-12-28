@@ -281,13 +281,20 @@ MonoBehaviour:
   - text: "Quem ficou do outro lado tamb\xE9m tem de passar. Ser\xE1 que aquela porta
       s\xF3 se abre de um lado?"
     doneWhen: {fileID: 9086520210140144054}
+    doneWhenPressed: 0
+    doneWhenMoving: 0
   - text: "A plataforma est\xE1 alta demais para um salto. Repara no que se mexe,
       e em quem o faz mexer."
     doneWhen: {fileID: 3648245102748135006}
+    doneWhenPressed: 0
+    doneWhenMoving: 0
   - text: "Do alto v\xEA-se melhor. O que abre a pr\xF3xima porta?"
     doneWhen: {fileID: 8164550365344748221}
+    doneWhenPressed: 0
+    doneWhenMoving: 0
   readSeconds: 6
   skipKey: 13
+  reviewKey: 104
 --- !u!1 &1150431238896618733
 GameObject:
   m_ObjectHideFlags: 0
@@ -1288,8 +1295,11 @@ MonoBehaviour:
   steps:
   - text: "Chegaram juntos at\xE9 aqui. Continuem e colaborem, boa sorte!"
     doneWhen: {fileID: 0}
+    doneWhenPressed: 0
+    doneWhenMoving: 0
   readSeconds: 6
   skipKey: 13
+  reviewKey: 104
 --- !u!1 &2391120615106850558
 GameObject:
   m_ObjectHideFlags: 0
@@ -3226,11 +3236,16 @@ MonoBehaviour:
   steps:
   - text: "H\xE1 passagens que n\xE3o foram feitas para todos."
     doneWhen: {fileID: 0}
+    doneWhenPressed: 0
+    doneWhenMoving: 0
   - text: "Compara o tamanho de cada um. O que um n\xE3o alcan\xE7a, o outro talvez
       consiga."
     doneWhen: {fileID: 4911632246935933458}
+    doneWhenPressed: 0
+    doneWhenMoving: 0
   readSeconds: 6
   skipKey: 13
+  reviewKey: 104
 --- !u!1 &5748450738755098254
 GameObject:
   m_ObjectHideFlags: 0
@@ -11804,7 +11819,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 18510
+  m_VersionIndex: 18557
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -14853,28 +14868,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomHint
   title: Companhia
   steps:
-  - text: "Não estás sozinho aqui. Há alguém à espera de energia para acordar."
+  - text: "N\xE3o est\xE1s sozinho aqui. H\xE1 algu\xE9m \xE0 espera de energia para
+      acordar."
     doneWhen: {fileID: 3749323538599753498}
     doneWhenPressed: 0
     doneWhenMoving: 0
-  - text: "Tab troca entre as personagens. Cada uma tem o seu papel."
+  - text: Tab troca entre as personagens. Cada uma tem o seu papel.
     doneWhen: {fileID: 0}
     doneWhenPressed: 9
     doneWhenMoving: 0
-  - text: "O O.T segue o Rob para onde ele for. F diz-lhe para ficar onde está, e outra vez F para voltar a seguir."
+  - text: "O O.T segue o Rob para onde ele for. F diz-lhe para ficar onde est\xE1,
+      e outra vez F para voltar a seguir."
     doneWhen: {fileID: 0}
     doneWhenPressed: 102
     doneWhenMoving: 0
-  - text: "Esta porta pede peso, mas não um peso qualquer. Um tem de ficar a segurá-la enquanto o outro passa."
+  - text: "Esta porta pede peso, mas n\xE3o um peso qualquer. Um tem de ficar a segur\xE1-la
+      enquanto o outro passa."
     doneWhen: {fileID: 2015264206571581163}
     doneWhenPressed: 0
     doneWhenMoving: 0
-  - text: "Se quem está a segurar sair dali, a porta fecha. Quem ficou para trás vai precisar de ajuda do outro lado."
+  - text: "Se quem est\xE1 a segurar sair dali, a porta fecha. Quem ficou para tr\xE1s
+      vai precisar de ajuda do outro lado."
     doneWhen: {fileID: 0}
     doneWhenPressed: 0
     doneWhenMoving: 0
   readSeconds: 6
   skipKey: 13
+  reviewKey: 104
 --- !u!1 &7913129847780786097
 GameObject:
   m_ObjectHideFlags: 0
@@ -15086,24 +15106,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomHint
   title: Primeiros passos
   steps:
-  - text: "W A S D para andar."
+  - text: W A S D para andar.
     doneWhen: {fileID: 0}
     doneWhenPressed: 0
     doneWhenMoving: 1
-  - text: "Mexe o rato para olhar à volta. V troca entre a câmara na primeira e na terceira pessoa."
+  - text: "Mexe o rato para olhar \xE0 volta. V troca entre a c\xE2mara na primeira
+      e na terceira pessoa."
     doneWhen: {fileID: 0}
     doneWhenPressed: 118
     doneWhenMoving: 0
-  - text: "Espaço para saltar. Nem tudo o que está no caminho é uma parede."
+  - text: "Espa\xE7o para saltar. Nem tudo o que est\xE1 no caminho \xE9 uma parede."
     doneWhen: {fileID: 0}
     doneWhenPressed: 32
     doneWhenMoving: 0
-  - text: "Esta porta não se abre sozinha. Algo nesta sala decide quando ela abre. Olha para as coisas: o que der para usar mostra a tecla."
+  - text: "Esta porta n\xE3o se abre sozinha. Algo nesta sala decide quando ela abre.
+      Olha para as coisas: o que der para usar mostra a tecla."
     doneWhen: {fileID: 2498737212772501185}
     doneWhenPressed: 0
     doneWhenMoving: 0
   readSeconds: 6
   skipKey: 13
+  reviewKey: 104
 --- !u!1 &8122466165028105988
 GameObject:
   m_ObjectHideFlags: 0
