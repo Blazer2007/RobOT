@@ -11,7 +11,7 @@ using UnityEngine;
 /// - HitCollider diz o que o feixe está a tocar (útil para um futuro recetor).
 /// Serve com o mesmo LaserBeamRenderer e LaserSensor do outro laser.
 /// </summary>
-public class RayLaserBeam : MonoBehaviour, ILaserBeam
+public class RayLaserBeam : MonoBehaviour, ILaserBeam, ILaserPreview
 {
     private const int MaxHits = 16;
 
@@ -68,29 +68,41 @@ public class RayLaserBeam : MonoBehaviour, ILaserBeam
 
     private void FindFirstObstacle()
     {
-        int count = Physics.RaycastNonAlloc(StartPoint, Direction, hits, maxLength, obstacleMask, QueryTriggerInteraction.Ignore);
+        CurrentLength = FindLength(StartPoint, Direction, maxLength, out Collider hit);
+        HitCollider = hit;
+    }
 
-        float nearest = maxLength;
-        Collider nearestCollider = null;
+    // O jogo e os gizmos usam a mesma conta, por isso mostram sempre o mesmo corte
+    private float FindLength(Vector3 start, Vector3 direction, float beamLength, out Collider nearestCollider)
+    {
+        int count = Physics.RaycastNonAlloc(start, direction, hits, beamLength, obstacleMask, QueryTriggerInteraction.Ignore);
+        float nearest = beamLength;
+        nearestCollider = null;
 
         for (int i = 0; i < count; i++)
         {
             if (hits[i].collider.transform.IsChildOf(transform)) continue; // o próprio emissor
+            if (hits[i].distance >= nearest) continue;
 
-            if (hits[i].distance < nearest)
-            {
-                nearest = hits[i].distance;
-                nearestCollider = hits[i].collider;
-            }
+            nearest = hits[i].distance;
+            nearestCollider = hits[i].collider;
         }
 
-        CurrentLength = nearest;
-        HitCollider = nearestCollider;
+        return nearest;
     }
 
-    private void OnDrawGizmosSelected()
+    // Para os gizmos (também os da LaserWall, que ainda não criou as linhas)
+    public void GetPreview(Vector3 position, Quaternion rotation, float beamLength,
+                           List<LaserSegment> result, out Vector3 start, out Vector3 direction)
     {
-        Gizmos.color = Color.red;
-        Gizmos.DrawLine(transform.position, transform.position + transform.forward * maxLength);
+        start = position;
+        direction = rotation * Vector3.forward;
+        result.Clear();
+
+        float visible = FindLength(start, direction, beamLength, out _);
+        if (visible > 0.001f) result.Add(new LaserSegment(0f, visible));
     }
+
+    private void OnDrawGizmosSelected() =>
+        LaserGizmos.Draw(this, transform.position, transform.rotation, maxLength);
 }

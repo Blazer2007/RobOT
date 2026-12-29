@@ -99,4 +99,19 @@ public class LaserWall : MonoBehaviour, IActivatable, IActivationSource, IInstig
         Debug.Log($"LaserWall: ActivationChanged to {active} by {who?.name ?? "none"}");
         ActivationChanged?.Invoke(active);
     }
+
+    // Em jogo as linhas já existem e desenham os seus próprios gizmos
+    private void OnDrawGizmosSelected()
+    {
+        if (Application.isPlaying || laserPrefab == null) return;
+        if (!laserPrefab.TryGetComponent(out ILaserPreview preview)) return;
+
+        Vector3 axis = spreadAxis.sqrMagnitude > 0.0001f ? spreadAxis.normalized : Vector3.up;
+
+        for (int i = 0; i < lineCount; i++)
+        {
+            float offset = (i - (lineCount - 1) / 2f) * spacing;
+            LaserGizmos.Draw(preview, transform.TransformPoint(axis * offset), transform.rotation, laserLength);
+        }
+    }
 }

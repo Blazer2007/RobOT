@@ -10,7 +10,7 @@ using UnityEngine;
 /// A regra de cortar o feixe nos obstáculos está em LaserSegmenter (lógica pura, testada).
 /// O feixe vai do centro para os dois lados ao longo do eixo X (transform.right).
 /// </summary>
-public class LaserBeam : MonoBehaviour, ILaserBeam
+public class LaserBeam : MonoBehaviour, ILaserBeam, ILaserPreview
 {
     [Header("Geometria")]
     [SerializeField] private float length = 10f;
@@ -56,23 +56,35 @@ public class LaserBeam : MonoBehaviour, ILaserBeam
     {
         if (!IsOn) return;
 
-        SampleBlockedPoints();
-        LaserSegmenter.Build(blocked, length, sampleSpacing, segments);
+        FindSegments(StartPoint, Direction, length, segments);
         SegmentsChanged?.Invoke(this, segments);
     }
 
-    private void SampleBlockedPoints()
+    // O jogo e os gizmos usam a mesma conta, por isso mostram sempre o mesmo corte
+    private void FindSegments(Vector3 start, Vector3 direction, float beamLength, List<LaserSegment> result)
     {
-        int samples = Mathf.CeilToInt(length / sampleSpacing);
+        float spacing = Mathf.Max(0.01f, sampleSpacing); // evita dividir por 0 se o Inspector tiver 0
+        int samples = Mathf.CeilToInt(Mathf.Max(0f, beamLength) / spacing);
         if (blocked.Length != samples + 1) blocked = new bool[samples + 1];
-
-        Vector3 start = StartPoint;
-        Vector3 direction = Direction;
 
         for (int i = 0; i <= samples; i++)
         {
-            float distance = Mathf.Min(i * sampleSpacing, length);
+            float distance = Mathf.Min(i * spacing, beamLength);
             blocked[i] = Physics.CheckSphere(start + direction * distance, detectionRadius, obstacleMask, QueryTriggerInteraction.Ignore);
         }
+
+        LaserSegmenter.Build(blocked, beamLength, spacing, result);
     }
+
+    // Para os gizmos (também os da LaserWall, que ainda não criou as linhas)
+    public void GetPreview(Vector3 position, Quaternion rotation, float beamLength,
+                           List<LaserSegment> result, out Vector3 start, out Vector3 direction)
+    {
+        direction = rotation * Vector3.right;
+        start = position - direction * beamLength / 2f;
+        FindSegments(start, direction, beamLength, result);
+    }
+
+    private void OnDrawGizmosSelected() =>
+        LaserGizmos.Draw(this, transform.position, transform.rotation, length);
 }
