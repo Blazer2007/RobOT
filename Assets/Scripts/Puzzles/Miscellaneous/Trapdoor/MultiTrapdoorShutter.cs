@@ -7,13 +7,15 @@ using UnityEngine;
 /// Depois de autorizado fica autorizado até ao reset, para as trapdoors não voltarem a abrir se alguém sair.
 /// Cada TrapdoorMover pergunta IsAuthorized; sem este componente no mover, fecha como antes.
 /// </summary>
-public class MultiTrapdoorShutter : MonoBehaviour, IResetlable
+public class MultiTrapdoorShutter : MonoBehaviour, IResetlable, IActivationSource
 {
     [SerializeField]
     [Tooltip("Referências aos verificadores de personagens nas trapdoors")]
     private TrapdoorDetector[] trapdoorDetectors;
 
     public bool IsAuthorized { get; private set; }
+    public bool IsActive => IsAuthorized;
+    public event Action<bool> ActivationChanged;
     public event Action CanShutAllTrapdoors;
 
     private void Awake()
@@ -43,6 +45,7 @@ public class MultiTrapdoorShutter : MonoBehaviour, IResetlable
             if (detector == null || !detector.IsTrapped) return;
 
         IsAuthorized = true;
+        ActivationChanged?.Invoke(true);
         CanShutAllTrapdoors?.Invoke();
     }
 
