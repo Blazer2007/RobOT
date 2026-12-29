@@ -49,5 +49,11 @@ public class MultiTrapdoorShutter : MonoBehaviour, IResetlable, IActivationSourc
         CanShutAllTrapdoors?.Invoke();
     }
 
-    public void ResetState() => IsAuthorized = false;
+    public void ResetState()
+    {
+        if (!IsAuthorized) return;
+
+        IsAuthorized = false;
+        ActivationChanged?.Invoke(false);
+    }
 }

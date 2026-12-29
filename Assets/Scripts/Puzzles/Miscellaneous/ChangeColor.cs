@@ -1,5 +1,4 @@
 using UnityEngine;
-using static UnityEngine.Rendering.HableCurve;
 using System;
 
 public class ChangeColor : MonoBehaviour, IActivatable, IActivationSource
@@ -17,9 +16,11 @@ public class ChangeColor : MonoBehaviour, IActivatable, IActivationSource
     public void SetOn(bool on)
     {
         if (on == IsOn) return;
-        ActivationChanged?.Invoke(on);
-        IsActive = on;
+
+        // Primeiro o estado, só depois o aviso: quem o recebe pergunta logo por IsActive
         IsOn = on;
+        IsActive = on;
+        ActivationChanged?.Invoke(on);
     }
     private void Update()
     {
