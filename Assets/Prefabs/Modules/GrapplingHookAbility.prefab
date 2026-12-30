@@ -237,12 +237,12 @@ MonoBehaviour:
   stopDistance: 0.5
   reelKey: 324
   swingAcceleration: 4
-  boxDamping: 4
+  boxDamping: 2
   reelAcceleration: 15
   releaseSpeedCap: 0.75
   keepMomentum: 1
   maxMomentumTime: 2
-  boxReleaseMaxSpeed: 8
+  boxReleaseMaxSpeed: 4
 --- !u!1 &4496396465709550292
 GameObject:
   m_ObjectHideFlags: 0
